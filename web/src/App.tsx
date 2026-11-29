@@ -54,70 +54,76 @@ function Shell() {
   const family = m.profile?.family?.replace(/\s*(परिवार|family)\s*$/i, '')
 
   const status = (
-    <div className="grid gap-1 text-[0.833rem] leading-snug text-muted-foreground">
+    // the English sub-line takes the parent's colour, so this reads on the dark rail and on paper alike
+    <div className="grid gap-1 text-[0.833rem] leading-snug [&_[lang=en]]:text-current [&_[lang=en]]:opacity-75">
       {m.keys === 'down'
         ? <Bi k="statusDown" />
         : m.keys && <><Bi k={m.keys.sarvam ? 'statusVoiceOn' : 'statusVoiceOff'} /><Bi k={m.keys.claude ? 'statusBrainOn' : 'statusBrainOff'} /></>}
     </div>
   )
 
+  // Shell: warm black around the paper. Desk = a dark rail on the left; phone = a dark top bar and a floating dock.
   return (
-    <div className="min-h-screen pb-24 min-[1100px]:pb-0">
-      <header className="flex items-center print:hidden gap-3 px-4 py-3 min-[1100px]:px-8 min-[1100px]:py-4">
-        <Logo className="size-11" />
-        <strong className="text-[1.444rem] font-bold leading-none text-brand">{t('appName')}</strong>
-        {/* Phones have no room beside the toggles for the family line; the app name stands alone there. */}
-        <div className="min-w-0 flex-1 leading-tight text-muted-foreground max-sm:invisible sm:text-lg">
-          {m.profile?.name && (family ? <Bi k="familyScope" vars={{ family }} subClassName="hidden sm:block" /> : <Bi k="familyFallback" subClassName="hidden sm:block" />)}
-          {m.profile?.name && <span className="hidden sm:block">{m.profile.name}</span>}
+    <div className="min-h-screen pb-28 min-[1100px]:grid min-[1100px]:grid-cols-[240px_minmax(0,1fr)] min-[1100px]:pb-0">
+      <nav
+        aria-label={t('nav')}
+        className="fixed inset-x-2 bottom-2 z-10 grid grid-cols-4 gap-1 rounded-[22px] bg-shell p-1.5 shadow-[0_10px_28px_-8px_rgb(27_22_17/0.5)] print:hidden min-[1100px]:sticky min-[1100px]:inset-auto min-[1100px]:top-0 min-[1100px]:flex min-[1100px]:h-screen min-[1100px]:flex-col min-[1100px]:rounded-none min-[1100px]:p-4 min-[1100px]:shadow-none"
+      >
+        <div className="mb-6 hidden items-center gap-3 px-2 pt-1 min-[1100px]:flex">
+          <Logo className="size-10" />
+          <strong className="text-[1.444rem] font-bold leading-none text-shell-text">{t('appName')}</strong>
         </div>
-        <button
-          aria-label={flat('help')}
-          title={flat('help')}
-          aria-pressed={tab === 'help'}
-          onClick={() => setTab(tab === 'help' ? 'home' : 'help')}
-          className={`grid size-11 place-items-center rounded-[12px] ${tab === 'help' ? 'bg-brand text-white' : 'bg-card text-muted-foreground'}`}
-        >
-          <CircleHelp className="size-6" aria-hidden="true" />
-        </button>
-        <div role="group" aria-label={t('langLabel')} className="flex rounded-[12px] bg-card p-1">
-          {(['hi', 'en'] as const).map((l) => (
-            <button
-              key={l}
-              aria-pressed={lang === l}
-              onClick={() => setLang(l)}
-              className={`min-h-11 min-w-11 rounded-lg px-3 font-medium ${lang === l ? 'bg-brand text-white' : 'text-muted-foreground'}`}
-            >
-              {l === 'hi' ? 'हि' : 'EN'}
-            </button>
-          ))}
-        </div>
-      </header>
+        {TABS.map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            aria-current={tab === id ? 'page' : undefined}
+            onClick={() => setTab(id)}
+            className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[16px] text-[0.833rem] min-[1100px]:min-h-11 min-[1100px]:flex-row min-[1100px]:justify-start min-[1100px]:gap-3 min-[1100px]:rounded-[10px] min-[1100px]:px-3 ${tab === id ? 'bg-shell-surface font-semibold text-brand min-[1100px]:text-shell-text min-[1100px]:shadow-[inset_3px_0_0_var(--brand)]' : 'text-shell-muted hover:text-shell-text'}`}
+          >
+            <Icon className="size-5" aria-hidden="true" />
+            <Bi k={label} className="items-center text-center leading-tight min-[1100px]:items-start min-[1100px]:text-left" subClassName="text-[0.7rem] text-current opacity-75" />
+          </button>
+        ))}
+        <div className="mt-auto hidden px-2 pb-2 text-shell-muted min-[1100px]:block">{status}</div>
+      </nav>
 
-      <div className="min-[1100px]:grid min-[1100px]:grid-cols-[220px_minmax(0,1fr)]">
-        <nav
-          aria-label={t('nav')}
-          className="fixed inset-x-0 bottom-0 z-10 grid print:hidden grid-cols-4 border-t border-border bg-card min-[1100px]:static min-[1100px]:flex min-[1100px]:min-h-[calc(100vh-76px)] min-[1100px]:flex-col min-[1100px]:gap-1 min-[1100px]:border-0 min-[1100px]:bg-transparent min-[1100px]:p-3"
-        >
-          {TABS.map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              aria-current={tab === id ? 'page' : undefined}
-              onClick={() => setTab(id)}
-              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.833rem] min-[1100px]:min-h-11 min-[1100px]:flex-row min-[1100px]:justify-start min-[1100px]:gap-3 min-[1100px]:rounded-[10px] min-[1100px]:px-3 ${tab === id ? 'font-semibold text-brand min-[1100px]:bg-accent min-[1100px]:text-foreground' : 'text-muted-foreground'}`}
-            >
-              <Icon className="size-5" aria-hidden="true" />
-              <Bi k={label} className="items-center text-center leading-tight min-[1100px]:items-start min-[1100px]:text-left" subClassName="text-[0.7rem]" />
-            </button>
-          ))}
-          <div className="mt-auto hidden px-3 pb-3 min-[1100px]:block">{status}</div>
-        </nav>
+      <div className="min-w-0">
+        <header className="flex items-center gap-3 bg-shell px-4 py-3 text-shell-text print:hidden min-[1100px]:border-b min-[1100px]:border-border min-[1100px]:bg-transparent min-[1100px]:px-8 min-[1100px]:text-foreground">
+          <Logo className="size-10 min-[1100px]:hidden" />
+          <strong className="text-[1.444rem] font-bold leading-none min-[1100px]:hidden">{t('appName')}</strong>
+          {/* Phones have no room beside the toggles for the family line; the app name stands alone there. */}
+          <div className="min-w-0 flex-1 leading-tight text-shell-muted max-sm:invisible sm:text-lg min-[1100px]:text-muted-foreground">
+            {m.profile?.name && (family ? <Bi k="familyScope" vars={{ family }} subClassName="hidden sm:block text-current opacity-80" /> : <Bi k="familyFallback" subClassName="hidden sm:block text-current opacity-80" />)}
+            {m.profile?.name && <span className="hidden sm:block">{m.profile.name}</span>}
+          </div>
+          <button
+            aria-label={flat('help')}
+            title={flat('help')}
+            aria-pressed={tab === 'help'}
+            onClick={() => setTab(tab === 'help' ? 'home' : 'help')}
+            className={`grid size-11 place-items-center rounded-full ${tab === 'help' ? 'bg-brand text-brand-ink' : 'bg-shell-surface text-shell-text min-[1100px]:bg-secondary min-[1100px]:text-foreground'}`}
+          >
+            <CircleHelp className="size-6" aria-hidden="true" />
+          </button>
+          <div role="group" aria-label={t('langLabel')} className="flex rounded-full bg-shell-surface p-1 min-[1100px]:bg-secondary">
+            {(['hi', 'en'] as const).map((l) => (
+              <button
+                key={l}
+                aria-pressed={lang === l}
+                onClick={() => setLang(l)}
+                className={`min-h-11 min-w-11 rounded-full px-3 font-semibold ${lang === l ? 'bg-card text-foreground shadow-sm' : 'text-shell-muted min-[1100px]:text-muted-foreground'}`}
+              >
+                {l === 'hi' ? 'हि' : 'EN'}
+              </button>
+            ))}
+          </div>
+        </header>
 
-        <main className="min-w-0 px-4 py-4 min-[1100px]:px-8 min-[1100px]:py-6">
+        <main className="min-w-0 px-4 py-5 min-[1100px]:px-8 min-[1100px]:py-8">
           {tab === 'home' && <Home m={m} goKhata={() => setTab('khata')} />}
           {tab === 'khata' && (
             <section aria-labelledby="h-khata">
-              <h1 id="h-khata" className="text-[1.556rem] font-semibold"><Bi k="khataTitle" /></h1>
+              <h1 id="h-khata" className="text-[1.778rem] font-extrabold tracking-tight"><Bi k="khataTitle" /></h1>
               <p className="mb-6 text-muted-foreground">
                 {!!m.entries?.length && <Bi k={m.entries.length === 1 ? 'entryOne' : 'entryMany'} vars={{ n: m.entries.length }} />}
               </p>
@@ -127,7 +133,7 @@ function Shell() {
           {tab === 'assets' && <Assets />}
           {tab === 'tax' && <Tax family={m.profile?.family ?? undefined} reload={m.reload} />}
           {tab === 'help' && <Help />}
-          <div className="mt-8 min-[1100px]:hidden print:hidden">{status}</div>
+          <div className="mt-8 text-muted-foreground min-[1100px]:hidden print:hidden">{status}</div>
         </main>
       </div>
 
@@ -139,15 +145,15 @@ function Shell() {
 type M = ReturnType<typeof useMunshi>
 
 function Ledger({ m, limit }: { m: M; limit: number }) {
-  if (m.entriesError) return <p className="rounded-[20px] bg-card p-6"><Bi k="offline" /></p>
+  if (m.entriesError) return <p className="paper p-6"><Bi k="offline" /></p>
   if (m.entries && !m.entries.length) return (
-    <div className="grid justify-items-center gap-4 rounded-[20px] bg-card p-6 text-center">
+    <div className="grid justify-items-center gap-4 paper p-6 text-center">
       <OpenLedger lines={0} />
       <p><Bi k="emptyKhata" /></p>
     </div>
   )
   return (
-    <ul className="overflow-hidden rounded-[20px] bg-card">
+    <ul className="overflow-hidden paper">
       {m.entries?.slice(0, limit).map((e) => <EntryRow key={e.id} e={e} />)}
     </ul>
   )
@@ -167,20 +173,20 @@ function Home({ m, goKhata }: { m: M; goKhata: () => void }) {
   })
   return (
     <section aria-labelledby="h-home">
-      <h1 id="h-home" className="text-[1.556rem] font-semibold leading-tight"><Bi k="today" /></h1>
-      <p className="mb-5 text-muted-foreground">{today}</p>
+      <h1 id="h-home" className="text-[1.778rem] font-extrabold tracking-tight leading-tight"><Bi k="today" /></h1>
+      <p className="kicker mb-6 mt-1">{today}</p>
 
       <div className="grid items-start gap-6 min-[1100px]:grid-cols-[minmax(0,1fr)_380px]">
         <div className="grid min-w-0 gap-6">
           {/* The screen's one job: speak. The mic is the biggest thing on it. */}
-          <div className="rounded-[20px] bg-card p-5 sm:p-8">
+          <div className="paper p-5 sm:p-8">
             <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-8">
               <button
                 type="button"
                 aria-label={t(m.listening ? 'micStop' : 'micStart')}
                 aria-pressed={m.listening}
                 onClick={() => { if (!m.toggleMic()) input.current?.focus() }}
-                className="relative grid size-28 flex-none place-items-center rounded-full bg-brand text-white transition-transform hover:bg-brand-deep active:scale-95 sm:size-32"
+                className="relative grid size-28 flex-none place-items-center rounded-full bg-brand text-brand-ink shadow-[0_10px_28px_-10px_var(--brand)] transition-transform hover:bg-brand-deep active:scale-95 sm:size-32"
               >
                 {m.listening && <span className="mic-pulse absolute inset-0 rounded-full bg-brand" aria-hidden="true" />}
                 {m.listening ? <Square className="relative size-10 fill-current" aria-hidden="true" /> : <Mic className="relative size-12" aria-hidden="true" />}
@@ -192,7 +198,7 @@ function Home({ m, goKhata }: { m: M; goKhata: () => void }) {
                 <p className="mt-1 text-lg text-muted-foreground"><Bi k={m.listening ? 'listening' : 'micStart'} /></p>
               </div>
             </div>
-            {m.transcript && <p className="mt-5 rounded-[14px] bg-muted px-4 py-3 text-lg">“{m.transcript}”</p>}
+            {m.transcript && <p className="mt-5 rounded-[10px] border-l-[3px] border-brand bg-muted px-4 py-3 text-lg">“{m.transcript}”</p>}
             <form onSubmit={submit} aria-label={t('agentLabel')} className="mt-6 flex items-center gap-3">
               <Input
                 ref={input}
@@ -201,7 +207,7 @@ function Home({ m, goKhata }: { m: M; goKhata: () => void }) {
                 aria-label={t('agentLabel')}
                 placeholder={flat('placeholder')}
                 autoComplete="off"
-                className="h-14 min-w-0 flex-1 rounded-[10px] border-0 bg-muted px-4 text-lg md:text-lg"
+                className="h-14 min-w-0 flex-1 rounded-[10px] border-border bg-background px-4 text-lg md:text-lg"
               />
               <Button type="submit" aria-label={t('send')} className="h-auto min-h-14 rounded-[10px] px-5 text-lg">
                 <SendHorizontal className="size-5" aria-hidden="true" />
@@ -213,13 +219,13 @@ function Home({ m, goKhata }: { m: M; goKhata: () => void }) {
           {m.drafts.length > 0 && <div className="grid gap-3">{m.drafts.map((d) => <DraftCard key={d.id} d={d} onResolve={m.resolve} />)}</div>}
 
           <div>
-            <h2 className="mb-3 text-xl font-semibold"><Bi k="examples" /></h2>
+            <h2 className="mb-3 text-xl font-bold"><Bi k="examples" /></h2>
             <div className="flex flex-wrap gap-2">
               {EXAMPLES[lang].map((s) => (
                 <button
                   key={s}
                   onClick={() => m.send(s)}
-                  className="min-h-11 rounded-[10px] bg-card px-4 py-2 text-left text-lg hover:bg-brand-soft active:scale-[.98]"
+                  className="paper min-h-11 px-4 py-2 text-left text-lg hover:bg-brand-soft active:scale-[.98]"
                 >
                   “{s}”
                 </button>
@@ -231,8 +237,8 @@ function Home({ m, goKhata }: { m: M; goKhata: () => void }) {
         <aside className="grid gap-6">
           <section aria-labelledby="h-recent">
             <div className="mb-3 flex items-baseline justify-between gap-3">
-              <h2 id="h-recent" className="text-xl font-semibold"><Bi k="recent" /></h2>
-              <button onClick={goKhata} className="min-h-11 px-1 text-[0.889rem] text-brand underline underline-offset-4"><Bi k="fullKhata" inline /></button>
+              <h2 id="h-recent" className="text-xl font-bold"><Bi k="recent" /></h2>
+              <button onClick={goKhata} className="min-h-11 px-1 text-[0.889rem] font-semibold text-signal underline underline-offset-4"><Bi k="fullKhata" inline /></button>
             </div>
             <Ledger m={m} limit={5} />
           </section>
@@ -279,7 +285,7 @@ function ProfileDialog({ m }: { m: M }) {
   return (
     // First-run only: no close button, no dismiss, no password.
     <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent showCloseButton={false} className="gap-5 rounded-[20px] p-6 sm:max-w-md">
+      <DialogContent showCloseButton={false} className="gap-5 rounded-[14px] p-6 sm:max-w-md">
         <Logo className="size-14" />
         <DialogHeader>
           <DialogTitle className="text-2xl font-semibold"><Bi k="profileTitle" /></DialogTitle>
