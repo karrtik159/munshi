@@ -25,7 +25,7 @@ export function CatBadge({ e }: { e: Entry }) {
 }
 
 export const Amount = ({ children, className = '' }: { children: string; className?: string }) => (
-  <span className={`whitespace-nowrap text-right font-semibold tabular-nums ${className}`}>{children}</span>
+  <span className={`figures whitespace-nowrap text-right font-semibold ${className}`}>{children}</span>
 )
 
 export function EntryRow({ e }: { e: Entry }) {
@@ -56,22 +56,22 @@ export function DraftCard({ d, onResolve }: { d: Entry; onResolve: (id: number, 
     if (!(await onResolve(d.id, a))) setBusy(false)
   }
   return (
-    <div className="grid gap-x-4 gap-y-4 rounded-[20px] bg-card p-5 outline-2 outline-haldi sm:grid-cols-[minmax(0,1fr)_auto] sm:p-6">
+    <div className="paper relative mt-3 grid gap-x-4 gap-y-4 p-5 pt-7 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-6 sm:pt-8">
+      {/* status in words on a sticker flag, not only by colour (WCAG 1.4.1) */}
+      <Badge className="absolute -top-3.5 left-4 h-auto rounded-md border border-dashed border-warn/50 bg-warn-wash px-2.5 py-0.5 text-[0.833rem] font-semibold text-warn">
+        <Bi k="pending" inline subClassName="text-warn/80" />
+      </Badge>
       <div className="grid min-w-0 content-start gap-2">
-        <span className="text-xl font-medium leading-snug" lang="hi">{d.label}</span>
-        {/* status in words, not only the turmeric outline (IndiaCN status badge / WCAG 1.4.1) */}
-        <span className="flex flex-wrap gap-2">
-          <Badge className="h-auto bg-[#fff4d6] px-2.5 py-0.5 text-[0.833rem] font-medium text-[#7a4a00]"><Bi k="pending" inline /></Badge>
-          <CatBadge e={d} />
-        </span>
+        <span className="text-xl font-semibold leading-snug" lang="hi">{d.label}</span>
+        <span className="flex flex-wrap gap-2"><CatBadge e={d} /></span>
       </div>
       <Amount className="text-[2rem] leading-tight sm:self-center">{d.amountText}</Amount>
-      <div className="flex flex-wrap gap-2 sm:col-span-2">
-        <Button disabled={busy} onClick={go('confirm')} className="h-auto min-h-14 gap-2 rounded-[10px] bg-positive px-6 text-lg text-white hover:bg-positive/85">
-          <Check className="size-6" strokeWidth={3} aria-hidden="true" /><Bi k="save" className="items-start" subClassName="text-current opacity-85" />
+      <div className="flex flex-wrap gap-2.5 sm:col-span-2">
+        <Button disabled={busy} onClick={go('confirm')} className="h-auto min-h-14 flex-1 gap-2 rounded-[10px] bg-brand px-6 text-lg font-semibold text-brand-ink hover:bg-brand-deep">
+          <Check className="size-6" strokeWidth={3} aria-hidden="true" /><Bi k="save" className="items-start" subClassName="text-current opacity-75" />
         </Button>
-        <Button disabled={busy} variant="secondary" onClick={go('discard')} className="h-auto min-h-14 gap-2 rounded-[10px] px-5 text-lg">
-          <X className="size-5" aria-hidden="true" /><Bi k="discard" className="items-start" subClassName="text-current opacity-85" />
+        <Button disabled={busy} variant="outline" onClick={go('discard')} className="h-auto min-h-14 flex-1 gap-2 rounded-[10px] border-foreground/25 bg-card px-5 text-lg font-semibold">
+          <X className="size-5" aria-hidden="true" /><Bi k="discard" className="items-start" subClassName="text-current opacity-75" />
         </Button>
       </div>
     </div>
@@ -95,8 +95,8 @@ export function MonthChart({ entries }: { entries: Entry[] }) {
   const rows = [...sums.values()].sort((a, b) => b.total - a.total)
   const max = rows[0]?.total || 1
   return (
-    <section aria-labelledby="h-month" className="rounded-[20px] bg-card p-6">
-      <h2 id="h-month" className="mb-4 text-xl font-semibold"><Bi k="thisMonth" /></h2>
+    <section aria-labelledby="h-month" className="paper p-6">
+      <h2 id="h-month" className="mb-4 text-xl font-bold"><Bi k="thisMonth" /></h2>
       {rows.length === 0 ? (
         <p className="text-muted-foreground"><Bi k="thisMonthEmpty" /></p>
       ) : (
@@ -105,7 +105,7 @@ export function MonthChart({ entries }: { entries: Entry[] }) {
             <li key={r.key}>
               <div className="flex justify-between gap-3 text-[0.833rem]">
                 <Bi k={r.key} inline />
-                <span className="font-medium tabular-nums">{money(r.total)}</span>
+                <span className="figures font-semibold">{money(r.total)}</span>
               </div>
               <div className="mt-1 h-2.5 rounded-full bg-muted" aria-hidden="true">
                 <div className="h-full rounded-full" style={{ width: `${Math.max(3, (r.total / max) * 100)}%`, background: r.mid }} />

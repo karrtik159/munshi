@@ -4,39 +4,60 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* pastel-consumer style; brand = the bahi-khata's kumkum red, haldi = its string */
+  /* "Paper ledger": warm paper and ink with hairline rules, a warm-black shell around it, and coral as the one
+     action colour. Coral fills actions and never carries small text on paper; --signal (deep coral) does that.
+     The logo keeps the bahi-khata's kumkum red and haldi string (brand.tsx). */
   --radius: 0.625rem;
-  --background: #f4f4f1;
-  --foreground: #1b1d1f;
-  --card: #ffffff;
-  --card-foreground: #1b1d1f;
-  --popover: #ffffff;
-  --popover-foreground: #1b1d1f;
-  --primary: #1b1d1f;
-  --primary-foreground: #ffffff;
-  --secondary: #ebebe7;
-  --secondary-foreground: #1b1d1f;
-  --muted: #efefeb;
-  --muted-foreground: #5c6064;
-  --accent: #e6e6e1;
-  --accent-foreground: #1b1d1f;
-  --destructive: #c41c29;
-  --border: #ebebe6;
-  --input: #d6d9dd;
-  --ring: #1d5fd6;
-  --brand: #a3161f;
-  --brand-deep: #7a0d15;
-  --brand-soft: #fbe9ea;
+  --background: #f3ead7;
+  --foreground: #1b1611;
+  --card: #fbf6ea;
+  --card-foreground: #1b1611;
+  --popover: #fbf6ea;
+  --popover-foreground: #1b1611;
+  --primary: #1b1611;
+  --primary-foreground: #fbf6ea;
+  --secondary: #e9dfca;
+  --secondary-foreground: #1b1611;
+  --muted: #e9dfca;
+  --muted-foreground: #5b4d40;
+  --accent: #e9dfca;
+  --accent-foreground: #1b1611;
+  --destructive: #a12a22;
+  --border: #d9ccb2;
+  --input: #d9ccb2;
+  --ring: #a63a1f;
+  --brand: #ff7f61;
+  --brand-deep: #f26b4c;
+  --brand-soft: #ffe3da;
+  --brand-ink: #1c0f0b;
+  --signal: #a63a1f;
   --haldi: #f2b632;
-  --positive: #2f7a45;
+  --warn: #7a4e0e;
+  --warn-wash: #f5e1b8;
+  --positive: #2f6a43;
+  --shell: #151312;
+  --shell-surface: #1d1a18;
+  --shell-text: #f2ece6;
+  --shell-muted: #a69c93;
 }
 
 @theme inline {
-  --font-sans: "Mukta", "Nirmala UI", system-ui, sans-serif;
+  /* Gabarito has no Devanagari, so Hindi falls through to Mukta (kept for its reading line-height) */
+  --font-sans: "Gabarito", "Mukta", "Nirmala UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Mukta", ui-monospace, monospace;
+  --font-figures: "Literata", "Mukta", Georgia, serif;
   --color-brand: var(--brand);
   --color-brand-deep: var(--brand-deep);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-signal: var(--signal);
   --color-haldi: var(--haldi);
+  --color-warn: var(--warn);
+  --color-warn-wash: var(--warn-wash);
+  --color-shell: var(--shell);
+  --color-shell-surface: var(--shell-surface);
+  --color-shell-text: var(--shell-text);
+  --color-shell-muted: var(--shell-muted);
   --color-positive: var(--positive);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -71,7 +92,30 @@
   body { @apply bg-background text-foreground font-sans; line-height: 1.5; }
   /* UX4G: running Devanagari text at 1.8 so matras don't collide; headings and utilities override (base layer) */
   :lang(hi) p, :lang(hi) li { line-height: 1.8; }
+  /* negative tracking crowds Devanagari conjuncts; headings keep it for Latin only */
+  :lang(hi) .tracking-tight { letter-spacing: 0; }
   :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+}
+
+/* A ledger card: paper on paper, edged by a hairline rather than a shadow. */
+@utility paper {
+  background: var(--card);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(27 22 17 / 0.05);
+}
+/* A short quiet label over a group: mono, uppercase, tracked. Never paragraphs. */
+@utility kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+/* Every amount sits in the serif figures face, tabular, so rupees line up on one rail. */
+@utility figures {
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 /* The mic breathes while it listens; reduced motion keeps the still ring. */

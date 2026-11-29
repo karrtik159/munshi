@@ -27,11 +27,11 @@ export function Assets() {
 
   return (
     <section aria-labelledby="h-assets" className="grid gap-6">
-      <h1 id="h-assets" className="text-[1.556rem] font-semibold"><Bi k="assetsTitle" /></h1>
-      {loadErr && <p role="alert" className="rounded-[20px] bg-card p-6 text-destructive">{loadErr}</p>}
-      {list && !list.length && <p className="rounded-[20px] bg-card p-6"><Bi k="noAssets" /></p>}
+      <h1 id="h-assets" className="text-[1.778rem] font-extrabold tracking-tight"><Bi k="assetsTitle" /></h1>
+      {loadErr && <p role="alert" className="paper p-6 text-destructive">{loadErr}</p>}
+      {list && !list.length && <p className="paper p-6"><Bi k="noAssets" /></p>}
       {!!list?.length && (
-        <ul className="overflow-hidden rounded-[20px] bg-card">
+        <ul className="overflow-hidden paper">
           {list.map((a) => (
             <li key={a.id} className="flex items-start justify-between gap-4 border-b border-border px-5 py-4 last:border-b-0">
               <div className="grid min-w-0 gap-1">
@@ -94,7 +94,7 @@ function AssetForm({ onSaved }: { onSaved: () => void }) {
     </div>
   )
   return (
-    <form onSubmit={submit} aria-labelledby="h-add" className="grid gap-4 rounded-[20px] bg-card p-5 sm:p-6">
+    <form onSubmit={submit} aria-labelledby="h-add" className="grid gap-4 paper p-5 sm:p-6">
       <h2 id="h-add" className="text-xl font-semibold"><Bi k="addAsset" /></h2>
       <p className="text-muted-foreground"><Bi k="assetHint" /></p>
       <div className="grid gap-1.5">

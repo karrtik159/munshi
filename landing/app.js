@@ -4,6 +4,36 @@ document.documentElement.classList.add('js');
 const $ = (s, el = document) => el.querySelector(s);
 const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const ui = () => document.documentElement.dataset.ui; // 'hi' | 'en': one language on screen at a time
+const bi = (hi, en) => `<span lang="hi">${hi}</span><span lang="en">${en}</span>`;
+
+// ---------- One language at a time ----------
+// Markup pairs Hindi with <span lang="en">; bare Hindi text beside such a span is wrapped in lang="hi" here, so CSS can
+// hide whichever language is off. The worksheet (.paper) and the app mock-ups (.frag) keep their own languages.
+const KEEP = '.paper, .frag';
+function pairUp(root = document.body) {
+  for (const en of root.querySelectorAll('[lang="en"]')) {
+    const p = en.parentElement;
+    if (!p || p.closest(KEEP)) continue;
+    for (const n of [...p.childNodes]) {
+      if (n.nodeType !== 3 || !/[\p{L}\p{N}]/u.test(n.textContent)) continue; // separators (·, →) stay in both
+      const w = document.createElement('span');
+      w.lang = 'hi';
+      n.replaceWith(w);
+      w.append(n);
+    }
+  }
+}
+pairUp();
+new MutationObserver(() => pairUp()).observe(document.body, { childList: true, subtree: true });
+function setUi(l) {
+  const h = document.documentElement;
+  h.dataset.ui = h.lang = l;
+  localStorage.setItem('munshi.lang', l); // same key the app reads (web/src/i18n.ts)
+  document.querySelectorAll('[data-ui-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.uiLang === l)));
+  stage(Number(range.value)); // the step's aria text follows the language (setUi first runs after range exists)
+}
+document.querySelectorAll('[data-ui-lang]').forEach((b) => b.addEventListener('click', () => setUi(b.dataset.uiLang)));
 
 // Where a parsed entry lands in the worksheet. Keys match server/export.js sections.
 const WHERE = {
@@ -37,6 +67,7 @@ const EXAMPLES = [
 let parser = null;
 const state = { entry: null, saved: false, savedEntries: [] };
 const say = $('#say');
+if (ui() === 'en') say.value = 'Paid LIC premium, 24 thousand'; // English visitors start on an English sentence
 
 async function loadParser() {
   try {
@@ -54,14 +85,13 @@ function parse() {
   if (!parser) return;
   if (!e) {
     $('#c-amt').textContent = '—';
-    $('#c-where').textContent = 'रकम नहीं मिली · No amount heard';
+    $('#c-where').innerHTML = bi('रकम नहीं मिली', 'No amount heard');
     $('#c-read').textContent = 'मुंशी: आवाज़ साफ़ नहीं आई, एक बार फिर बोलिए।';
     return;
   }
   const w = where(e);
   $('#c-amt').textContent = inr(e.amount) + (r.entries.length > 1 ? ` +${r.entries.length - 1}` : '');
-  $('#c-where').textContent = w.hi;
-  $('#c-where').title = w.en;
+  $('#c-where').innerHTML = bi(w.hi, w.en);
   $('#c-read').textContent = 'मुंशी: ' + parser.readback(r.entries);
   for (const c of document.querySelectorAll('.hero .chip')) { c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse'); }
   renderPaper();
@@ -108,18 +138,18 @@ if (SR) {
 
 // ---------- How it works ----------
 const STAGES = [
-  { hi: 'पहले, बस बोलिए', en: 'First, just say it', body: 'WhatsApp पर voice note की तरह। हिंदी, Hinglish या English, एक ही वाक्य में।',
+  { hi: 'पहले, बस बोलिए', en: 'First, just say it', body: 'WhatsApp पर voice note की तरह। हिंदी, Hinglish या English, एक ही वाक्य में।', bodyEn: 'Like a WhatsApp voice note. Hindi, Hinglish or English, in one sentence.',
     frag: `<div class="mic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg></div>
       <p class="k" style="text-align:center">सुन रहा हूँ… · Listening</p><p class="bubble">"SBI में डेढ़ लाख की FD करवाई, 7 प्रतिशत, 2 साल"</p>` },
-  { hi: 'फिर मुंशी पढ़कर सुनाता है', en: 'Then Munshi reads it back', body: 'रकम शब्दों में बोली जाती है, ताकि ग़लती तुरंत पकड़ में आए। "डेढ़ लाख" हमेशा ठीक 1,50,000 होता है।',
+  { hi: 'फिर मुंशी पढ़कर सुनाता है', en: 'Then Munshi reads it back', body: 'रकम शब्दों में बोली जाती है, ताकि ग़लती तुरंत पकड़ में आए। "डेढ़ लाख" हमेशा ठीक 1,50,000 होता है।', bodyEn: 'The amount is read out in words, so a mistake is caught at once. "Dedh lakh" is always exactly 1,50,000.',
     frag: `<p class="k">अभी सेव नहीं हुआ · Not saved yet</p><div class="row"><span>SBI FD</span><span class="amt">₹1,50,000</span></div>
       <div class="row"><span class="k">7% · 2 साल · years</span><span class="tag">ब्याज की आमदनी</span></div>
       <p class="bubble">मुंशी: एक चीज़ मिली। SBI FD एक लाख पचास हज़ार रुपये, 7 प्रतिशत, 2 साल। सही है?</p>` },
-  { hi: 'हाँ कहिए, या "हटा दो"', en: 'Say yes, or "remove it"', body: 'आपकी हाँ के बिना कुछ सेव नहीं होता। ग़लत हो तो बोलिए "फीस 35000 हटा दो", सिर्फ़ वही एंट्री हटती है।',
+  { hi: 'हाँ कहिए, या "हटा दो"', en: 'Say yes, or "remove it"', body: 'आपकी हाँ के बिना कुछ सेव नहीं होता। ग़लत हो तो बोलिए "फीस 35000 हटा दो", सिर्फ़ वही एंट्री हटती है।', bodyEn: 'Nothing is saved without your yes. If it is wrong, say "remove fees 35000" and only that entry goes.',
     frag: `<div class="row"><span>SBI FD</span><span class="amt">₹1,50,000</span></div><div class="row"><span>फीस · Fees</span><span><s>₹35,000</s></span></div>
       <div class="btns"><span>सही है, सेव करें</span><span>हटाएँ</span></div><p class="bubble">मुंशी: सेव कर दिया।</p>` },
-  { hi: 'मार्च में, CA का पन्ना तैयार', en: 'In March, the CA worksheet is ready', body: 'Schedule AL के क्रम में संपत्ति और कर्ज़, 80C से 80G तक छूट, हर एंट्री के आगे रसीद का खाना। एक बटन: प्रिंट / PDF।',
-    frag: `<div class="crop"><img src="assets/app-pdf.jpg" width="1440" height="2968" alt="The printed Munshi CA worksheet, Part A: Schedule AL in Hindi with English" loading="lazy" decoding="async"></div>
+  { hi: 'मार्च में, CA का पन्ना तैयार', en: 'In March, the CA worksheet is ready', body: 'Schedule AL के क्रम में संपत्ति और कर्ज़, 80C से 80G तक छूट, हर एंट्री के आगे रसीद का खाना। एक बटन: प्रिंट / PDF।', bodyEn: 'Assets and loans in Schedule AL order, deductions from 80C to 80G, a receipt box beside every entry. One button: Print / PDF.',
+    frag: `<div class="crop"><img src="assets/app-pdf.jpg" width="1440" height="2075" alt="The printed Munshi CA worksheet in English, Part A: Schedule AL" loading="lazy" decoding="async"></div>
       <div class="row"><span>कुल संपत्ति · Total assets</span><span class="amt" style="font-size:20px">₹57,64,000</span></div>` },
 ];
 const range = $('#how-range');
@@ -127,12 +157,11 @@ function stage(i) {
   const s = STAGES[i], f = $('#how-frag');
   f.classList.add('fade');
   setTimeout(() => { f.innerHTML = s.frag; f.classList.remove('fade'); }, 150);
-  $('#how-clause').textContent = s.hi;
-  $('#how-en').textContent = s.en;
-  $('#how-body').textContent = s.body;
+  $('#how-clause').innerHTML = bi(s.hi, s.en);
+  $('#how-body').innerHTML = bi(s.body, s.bodyEn);
   range.value = i;
   range.style.setProperty('--p', `${(i / 3) * 100}%`);
-  range.setAttribute('aria-valuetext', s.hi);
+  range.setAttribute('aria-valuetext', ui() === 'en' ? s.en : s.hi);
   document.querySelectorAll('#how-names li').forEach((li, j) => li.classList.toggle('on', j === i));
 }
 range.addEventListener('input', () => stage(Number(range.value)));
@@ -177,14 +206,14 @@ function renderBoard(flashKey) {
   $('#board').innerHTML = AL.map((r, i) => {
     const add = extra(r.key);
     return `<button type="button" role="listitem" class="brow${r.liab ? ' liab' : ''}${r.key === flashKey ? ' flash' : ''}" aria-expanded="${i === open}" data-i="${i}">
-      <span class="n">${r.hi} <span class="w" lang="en">${r.en}</span></span><span class="w">${esc(r.who)}${add ? ' · +आपकी एंट्री' : ''}</span>
+      <span class="n">${r.hi} <span class="w" lang="en">${r.en}</span></span><span class="w">${esc(r.who)}${add ? ` · +${bi('आपकी एंट्री', 'your entry')}` : ''}</span>
       <span class="a">${inr(r.amt + add)}</span><span class="s${r.src === 'voice' ? ' v' : ''}">${r.src === 'voice' ? 'बोलकर <span lang="en">voice</span>' : 'फ़ॉर्म <span lang="en">form</span>'}</span>
       <span class="d">${esc(r.d)}</span></button>`;
   }).join('');
   const assets = AL.filter((r) => !r.liab).reduce((n, r) => n + r.amt + extra(r.key), 0);
   const liab = AL.filter((r) => r.liab).reduce((n, r) => n + r.amt, 0);
-  $('#board-sum').innerHTML = `<div><b>${inr(assets)}</b><span>कुल संपत्ति · Total assets</span></div>
-    <div><b>${inr(liab)}</b><span>कुल कर्ज़ · Total liabilities</span></div><div><b>${inr(assets - liab)}</b><span>कुल संपत्ति माइनस कर्ज़ · Net worth</span></div>`;
+  $('#board-sum').innerHTML = `<div><b>${inr(assets)}</b><span>${bi('कुल संपत्ति', 'Total assets')}</span></div>
+    <div><b>${inr(liab)}</b><span>${bi('कुल कर्ज़', 'Total liabilities')}</span></div><div><b>${inr(assets - liab)}</b><span>${bi('संपत्ति माइनस कर्ज़', 'Net worth')}</span></div>`;
 }
 $('#board').addEventListener('click', (ev) => {
   const b = ev.target.closest('.brow');
@@ -195,7 +224,7 @@ $('#board').addEventListener('click', (ev) => {
 });
 
 // ---------- Features: the worksheet page ----------
-const opt = { fy: '2025-26', lang: 'hi', ppf: 0, drafts: false };
+const opt = { fy: '2025-26', lang: 'en', ppf: 0, drafts: false }; // the CA page always prints in English, as in the app
 const DED = [
   { key: '80C', newNo: '§123', hi: 'जीवन बीमा, फीस, PPF', en: 'Life insurance, tuition, PPF', amt: 109000, cap: 150000 },
   { key: '80D', newNo: '§126', hi: 'हेल्थ इंश्योरेंस', en: 'Health insurance', amt: 18000, cap: 25000 },
@@ -236,7 +265,6 @@ function seg(attr, key) {
   }));
 }
 seg('data-fy', 'fy');
-seg('data-lang', 'lang');
 $('#ppf').addEventListener('input', (e) => { opt.ppf = Number(e.target.value); $('#ppf-v').textContent = inr(opt.ppf); renderPaper(); });
 $('#drafts').addEventListener('click', (e) => {
   opt.drafts = !opt.drafts;
@@ -273,7 +301,8 @@ $('#qs').addEventListener('mouseover', (e) => { const b = e.target.closest('butt
 $('#qs').addEventListener('focusin', (e) => { const b = e.target.closest('button'); if (b && !phone.matches && Number(b.dataset.q) !== q) pick(Number(b.dataset.q), true); });
 
 // ---------- CTA: the app's own first screen ----------
-let startLang = 'hi';
+let startLang = ui() === 'en' ? 'en' : 'hi';
+document.querySelectorAll('[data-start-lang]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.startLang === startLang)));
 document.querySelectorAll('[data-start-lang]').forEach((b) => b.addEventListener('click', () => {
   b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
   startLang = b.dataset.startLang;
@@ -302,6 +331,7 @@ const io = new IntersectionObserver((list) => {
 document.querySelectorAll('.rise, .folio, .cta-h').forEach((el) => (reduce ? el.classList.add('in', 'shown') : io.observe(el)));
 
 // ---------- Start ----------
+setUi(ui());
 renderBoard();
 renderPaper();
 renderFaq();
@@ -330,8 +360,8 @@ const STEPS = [
   { el: '.how', ms: 9000, run: async () => { for (let i = 1; i < 4 && tour.on; i++) { await wait(2000); stage(i); } } },
   { el: '.board-s', ms: 8000, run: async () => { for (const i of [3, 7, 1]) { await wait(2200); if (!tour.on) return; open = i; renderBoard(); } } },
   { el: '.feat', ms: 9000, run: async () => {
-      await wait(1500); click('[data-fy="2026-27"]'); await wait(2200); click('[data-lang="en"]'); await wait(2000);
-      const p = $('#ppf'); p.value = 60000; p.dispatchEvent(new Event('input')); await wait(2000); click('[data-lang="hi"]'); } },
+      await wait(1500); click('[data-fy="2026-27"]'); await wait(2200);
+      const p = $('#ppf'); p.value = 60000; p.dispatchEvent(new Event('input')); await wait(2000); } },
   { el: '.proof', ms: 4000 },
   { el: '.faq', ms: 8000, run: async () => { for (const i of [3, 4, 5]) { await wait(2200); if (!tour.on) return; pick(i, false); } } },
   { el: '.cta', ms: 5000 },

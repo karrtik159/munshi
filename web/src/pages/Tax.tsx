@@ -90,7 +90,7 @@ export function Tax({ family, reload }: { family?: string; reload: () => void })
     <section aria-labelledby="h-tax" className="grid gap-5">
       <div className="grid gap-5 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <h1 id="h-tax" className="text-[1.556rem] font-semibold"><Bi k="taxTitle" inline /></h1>
+          <h1 id="h-tax" className="text-[1.778rem] font-extrabold tracking-tight"><Bi k="taxTitle" inline /></h1>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <label className="flex items-center gap-2 font-medium">
               <Bi k="fyLabel" />
@@ -175,7 +175,7 @@ export function Tax({ family, reload }: { family?: string; reload: () => void })
       {ws && <TaxPrint ws={ws} family={family} />}
 
       <Dialog open={!!pending} onOpenChange={(o) => !o && setPending(null)}>
-        <DialogContent className="gap-5 rounded-[20px] p-6 sm:max-w-md">
+        <DialogContent className="gap-5 rounded-[14px] p-6 sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-2xl font-semibold">{t('importTitle')}</DialogTitle>
             <DialogDescription className="text-base">

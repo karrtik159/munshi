@@ -245,14 +245,10 @@ export function useT() {
   const { lang, setLang } = useContext(LangContext)
   const t = (k: Key, vars?: Record<string, string | number>) =>
     dict[lang][k].replace(/\{(\w+)\}/g, (_, v) => String(vars?.[v] ?? ''))
-  const tEn = (k: Key, vars?: Record<string, string | number>) =>
-    dict.en[k].replace(/\{(\w+)\}/g, (_, v) => String(vars?.[v] ?? ''))
-  // Hindi mode shows both languages (Hindi first, English under it); English mode shows English only.
-  const both = (k: Key, vars?: Record<string, string | number>) =>
-    ({ main: t(k, vars), sub: lang === 'hi' ? tEn(k, vars) : null })
-  // For attributes (aria-label, placeholder, title) that can't hold two lines.
-  const flat = (k: Key, vars?: Record<string, string | number>) =>
-    lang === 'hi' ? `${t(k, vars)} (${tEn(k, vars)})` : t(k, vars)
+  // One language everywhere: Hindi mode is Hindi only, and the printed worksheet is English (TaxPrint).
+  const both = (k: Key, vars?: Record<string, string | number>) => ({ main: t(k, vars), sub: null })
+  // For attributes (aria-label, placeholder, title): always one language.
+  const flat = t
   return { t, both, flat, lang, setLang }
 }
 

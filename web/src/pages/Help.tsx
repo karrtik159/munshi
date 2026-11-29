@@ -59,17 +59,15 @@ function Items({ items }: { items: Item[] }) {
   return (
     <div className="grid gap-3">
       {items.map(({ q, a }) => (
-        <details key={q.en} className="group rounded-[20px] bg-card">
+        <details key={q.en} className="group paper">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-xl font-medium leading-snug [&::-webkit-details-marker]:hidden">
             <span>
               <span>{hi ? q.hi : q.en}</span>
-              {hi && <span lang="en" className="block text-[0.8em] font-normal text-muted-foreground">{q.en}</span>}
             </span>
             <ChevronDown className="size-5 flex-none transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
           <div className="grid gap-2 px-5 pb-5 pt-1 text-lg">
             <p>{hi ? a.hi : a.en}</p>
-            {hi && <p lang="en" className="text-[0.889rem] text-muted-foreground">{a.en}</p>}
           </div>
         </details>
       ))}
@@ -81,11 +79,11 @@ export function Help() {
   return (
     <div className="grid gap-8">
       <section aria-labelledby="h-faq" className="grid gap-4">
-        <h1 id="h-faq" className="text-[1.556rem] font-semibold"><Bi k="helpTitle" /></h1>
+        <h1 id="h-faq" className="text-[1.778rem] font-extrabold tracking-tight"><Bi k="helpTitle" /></h1>
         <Items items={FAQ} />
       </section>
       <section aria-labelledby="h-policy" className="grid gap-4">
-        <h2 id="h-policy" className="text-[1.556rem] font-semibold"><Bi k="policyTitle" /></h2>
+        <h2 id="h-policy" className="text-[1.778rem] font-extrabold tracking-tight"><Bi k="policyTitle" /></h2>
         <Items items={POLICY} />
       </section>
     </div>
