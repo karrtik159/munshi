@@ -22,3 +22,23 @@ test('DELETE /api/drafts clears pending, so a later "haan" saves nothing', async
   assert.equal(yes.say, 'अभी सेव करने को कुछ नहीं है।');
   assert.deepEqual(await (await fetch(`${base}/entries`)).json(), before);
 });
+
+test('"फीस 35000 रिमूव कर दो" drops only that draft, it does not log a new one', async () => {
+  const logged = await understand('फीस 35000 और किराया 20000');
+  assert.equal(logged.drafts.length, 2);
+  const [fee, rent] = logged.drafts;
+  const r = await understand('फीस 35000 रिमूव कर दो');
+  assert.equal(r.intent, 'no');
+  assert.deepEqual(r.removed, [fee.id]);
+  const yes = await understand('haan');
+  assert.equal(yes.intent, 'yes');
+  const saved = await (await fetch(`${base}/entries`)).json();
+  assert.ok(saved.some((e) => e.id === rent.id) && !saved.some((e) => e.id === fee.id));
+});
+
+test('"hata do" with no amount drops every pending draft', async () => {
+  await understand('fees 35000');
+  const r = await understand('sab hata do');
+  assert.equal(r.intent, 'no');
+  assert.equal(r.removed.length, 1);
+});

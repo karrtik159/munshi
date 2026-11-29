@@ -20,12 +20,18 @@ test('Round 1 sentence: two entries', () => {
 });
 
 test('Devanagari LIC premium', () => logOf('आज एलआईसी का प्रीमियम भरा 24 हज़ार', 1, [LIC]));
+test('insurer decides the category of a generic premium', () => {
+  logOf('Star Health ka premium 18 hazaar', 1, [{ kind: 'insurance_premium', amount: 18000, institution: 'Star Health', tax_category: 'health_insurance' }]);
+  logOf('premium bhara 5000', 1, [{ kind: 'insurance_premium', amount: 5000, tax_category: 'unsure' }]);
+});
 test('amount after a comma merges into the clause before', () => logOf('Aaj LIC ka premium bhara, 24 hazaar', 1, [LIC]));
 
 test('loans and persons', () => {
   logOf('Suresh ko 50 hazaar udhaar diye', 1, [{ kind: 'loan_given', amount: 50000, person: 'Suresh' }]);
   logOf('Suresh bhai ko 50 hazaar udhaar diye', 1, [{ kind: 'loan_given', amount: 50000, person: 'Suresh bhai' }]);
   logOf('Suresh ne 20 hazaar udhaar wapas kiye', 1, [{ kind: 'loan_repaid', amount: 20000, person: 'Suresh' }]);
+  logOf('Lent Suresh bhai 50 thousand', 1, [{ kind: 'loan_given', amount: 50000, person: 'Suresh bhai' }]);
+  logOf('Suresh repaid 20 thousand', 1, [{ kind: 'loan_repaid', amount: 20000 }]);
 });
 
 test('home loan interest beats byaaj', () =>

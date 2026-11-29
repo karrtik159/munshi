@@ -33,3 +33,33 @@ export const saveDrafts = (drafts, transcript) => tx(() => {
 export const confirm = (ids) => tx(() => { unpend(ids); return ids.reduce((n, id) => n + Number(markConfirmed.run(id).changes), 0); });
 export const discard = (ids) => tx(() => { unpend(ids); return ids.reduce((n, id) => n + Number(dropOne.run(id).changes), 0); });
 export const list = () => confirmed.all().map(toRow);
+const draftRows = db.prepare("SELECT * FROM entries WHERE status = 'draft'");
+export const drafts = () => draftRows.all().map(toRow);
+
+// Raw rows (paise, details as stored) for the worksheet and backup.
+const rawWith = db.prepare("SELECT * FROM entries WHERE status IN ('confirmed', ?) ORDER BY entry_date, id");
+export const rawEntries = (withDrafts = false) => rawWith.all(withDrafts ? 'draft' : 'confirmed');
+
+const toAsset = (r) => {
+  const d = JSON.parse(r.details ?? '{}');
+  return {
+    id: r.id, kind: r.kind, description: d.description ?? '', cost: Math.round(Number(r.principal_paise || 0) / 100), date: r.start_date,
+    address: d.address ?? null, pincode: d.pincode ?? null, institution: r.institution, person: r.person, status: r.status,
+  };
+};
+const insertAsset = db.prepare(`INSERT INTO assets (kind, institution, person, principal_paise, start_date, details)
+  VALUES (?, ?, ?, ?, ?, ?) RETURNING *`);
+const addAssetRow = (a) => insertAsset.get(a.kind, a.institution ?? null, a.person ?? null, a.cost * 100, a.date,
+  JSON.stringify({ description: a.description, address: a.address ?? null, pincode: a.pincode ?? null }));
+export const addAsset = (a) => toAsset(addAssetRow(a));
+export const assets = () => db.prepare('SELECT * FROM assets ORDER BY id').all().map(toAsset);
+export const removeAsset = (id) => Number(db.prepare('DELETE FROM assets WHERE id = ?').run(id).changes);
+
+const insertConfirmed = db.prepare(`INSERT INTO entries (kind, amount_paise, institution, person, tax_category, entry_date, details, transcript, status)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'confirmed')`);
+/** Already-validated backup rows, all or nothing. */
+export const insertImported = (entries, newAssets) => tx(() => {
+  for (const e of entries) insertConfirmed.run(e.kind, e.amount_paise, e.institution ?? null, e.person ?? null, e.tax_category ?? 'none',
+    e.entry_date, e.details ?? null, e.transcript ?? null);
+  for (const a of newAssets) addAssetRow(a);
+});

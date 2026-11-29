@@ -10,7 +10,7 @@ export type Entry = {
   kind?: string
   entry_date?: string
 }
-type Reply = { intent: 'log' | 'yes' | 'no' | 'unclear'; say: string; drafts?: Entry[] }
+type Reply = { intent: 'log' | 'yes' | 'no' | 'unclear'; say: string; drafts?: Entry[]; removed?: number[] }
 export type Profile = { name: string | null; family: string | null }
 
 // Munshi's own spoken lines stay Hindi whatever the screen language.
@@ -124,7 +124,8 @@ export function useMunshi() {
       if (mine !== seq.current) return // a newer note is in flight
       setReply(r.say)
       if (r.intent === 'log') setDrafts(r.drafts || [])
-      else if (r.intent === 'yes' || r.intent === 'no') setDrafts([])
+      else if (r.intent === 'yes') setDrafts([])
+      else if (r.intent === 'no') setDrafts((d) => (r.removed ? d.filter((x) => !r.removed!.includes(x.id)) : []))
       if (r.intent === 'yes') loadEntries()
       speak(r.say)
     } catch {
@@ -180,5 +181,5 @@ export function useMunshi() {
     setProfile(await post('/api/profile', { name, family }))
   }, [])
 
-  return { transcript, reply, drafts, entries, entriesError, keys, profile, listening, send, toggleMic, resolve, saveProfile }
+  return { transcript, reply, drafts, entries, entriesError, keys, profile, listening, send, toggleMic, resolve, saveProfile, reload: loadEntries }
 }

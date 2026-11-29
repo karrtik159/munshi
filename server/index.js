@@ -3,9 +3,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sarvamEnabled, transcribe, speak } from './sarvam.js';
 import { understand } from './understand.js';
-import { saveDrafts, confirm, discard, list } from './ledger.js';
+import { saveDrafts, confirm, discard, list, drafts, assets, addAsset, removeAsset } from './ledger.js';
+import { worksheet, backup, importBackup, assetError } from './export.js';
 import { readback, saved, discarded, unclear, nothingPending, label, category } from './replies.js';
-import { getSetting, setSetting } from './db.js';
+import { getSetting, setSetting, todayIST } from './db.js';
 import { formatINR } from './numbers.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -43,7 +44,7 @@ app.post('/api/profile', (req, res) => {
 app.post('/api/understand', (req, res) => {
   const { text } = req.body ?? {};
   if (typeof text !== 'string' || text.length > 1000) return res.status(400).json({ error: 'text (up to 1000 characters) required' });
-  const { intent, entries } = understand(text);
+  const { intent, entries, amounts = [] } = understand(text);
   if (intent === 'log') {
     const drafts = saveDrafts(entries, text);
     return res.json({ intent, say: readback(drafts), drafts: drafts.map(card) });
@@ -52,8 +53,11 @@ app.post('/api/understand', (req, res) => {
   const pending = getSetting('pending', []);
   if (!pending.length) return res.json({ intent, say: nothingPending() });
   if (intent === 'yes') return res.json({ intent, say: saved(confirm(pending)) });
-  discard(pending);
-  res.json({ intent, say: discarded() });
+  // A named amount drops only the matching draft(s); otherwise (or no match) drop them all.
+  const named = drafts().filter((d) => pending.includes(d.id) && amounts.includes(d.amount)).map((d) => d.id);
+  const removed = named.length ? named : pending;
+  discard(removed);
+  res.json({ intent, say: discarded(), removed });
 });
 
 app.post('/api/entries/:id/confirm', (req, res) =>
@@ -63,7 +67,26 @@ app.post('/api/entries/:id/discard', (req, res) =>
 // The page calls this on load: drafts from a previous visit are no longer on screen, so a stray "haan" must not save them.
 app.delete('/api/drafts', (req, res) => { discard(getSetting('pending', [])); res.json({ ok: true }); });
 app.get('/api/entries', (req, res) => res.json(list().map((e) => ({ ...card(e), entry_date: e.entry_date }))));
-app.get('/api/assets', todo('L2'));
+app.get('/api/assets', (req, res) => res.json(assets()));
+app.post('/api/assets', (req, res) => {
+  const err = assetError(req.body);
+  if (err) return res.status(400).json({ error: err });
+  res.status(201).json(addAsset(req.body));
+});
+app.delete('/api/assets/:id', (req, res) =>
+  removeAsset(Number(req.params.id)) ? res.json({ ok: true }) : res.status(404).json({ error: 'no such asset' }));
+app.get('/api/worksheet', (req, res) => {
+  const ws = worksheet(req.query.fy ?? '2025-26', req.query.drafts === '1');
+  ws ? res.json(ws) : res.status(400).json({ error: 'fy must look like 2025-26' });
+});
+app.get('/api/backup', (req, res) => {
+  res.set('Content-Disposition', `attachment; filename="munshi-backup-${todayIST()}.json"`);
+  res.json(backup());
+});
+app.post('/api/import', (req, res) => {
+  const out = importBackup(req.body?.backup, req.body?.commit === true);
+  out.error ? res.status(400).json(out) : res.json(out);
+});
 app.get('/api/reminders', todo('L2'));
 app.post('/api/demo', todo('L2'));
 app.get('/api/summary', todo('L3'));

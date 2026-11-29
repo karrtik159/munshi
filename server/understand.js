@@ -9,9 +9,9 @@ const aliases = (s) => keyed(s.split('|'));
 
 // KINDS, first match wins: [aliases, kind, tax_category, asset]
 const KINDS = [
-  ['wapas|vapas|वापस|lautaye|लौटाए', 'loan_repaid', 'none'],
+  ['wapas|vapas|वापस|lautaye|लौटाए|returned|repaid', 'loan_repaid', 'none'],
   ['home loan|होम लोन|emi|ईएमआई', 'expense', 'home_loan_interest'],
-  ['udhaar|udhar|उधार', 'loan_given', 'none'],
+  ['udhaar|udhar|उधार|lent', 'loan_given', 'none'],
   ['fd|एफडी|fixed deposit', 'new_asset', 'interest_income', 'FD'],
   ['ppf|पीपीएफ', 'investment', 'tax_saving_investment', 'PPF'],
   ['mediclaim|मेडिक्लेम|health insurance|हेल्थ इंश्योरेंस|health policy', 'insurance_premium', 'health_insurance'],
@@ -37,9 +37,11 @@ const INSTITUTIONS = [
 
 const YES = keyed(['haan', 'हाँ', 'हां', 'ha', 'ji', 'जी', 'sahi', 'सही', 'theek', 'ठीक', 'ok', 'yes', 'bilkul', 'बिल्कुल']);
 const NO = keyed(['nahi', 'nahin', 'नहीं', 'na', 'ना', 'no', 'galat', 'गलत', 'cancel']);
-const SPLIT = keyed(['aur', 'और', 'and', 'phir', 'फिर']);
+const REMOVE = keyed(['hatao', 'hata', 'हटा', 'हटाओ', 'remove', 'रिमूव', 'delete', 'डिलीट', 'mitao', 'मिटा', 'मिटाओ', 'cancel', 'कैंसिल']);
+const SPLIT =keyed(['aur', 'और', 'and', 'phir', 'फिर']);
 const TO = keyed(['ko', 'को', 'ne', 'ने']);
 const HONORIFIC = keyed(['bhai', 'भाई', 'ji', 'जी', 'saab']);
+const LENT_TO = keyed(['lent', 'to']); // English order: "lent Suresh bhai 50 thousand", "gave 50 thousand to Suresh"
 
 const hit = (key, keys) => keys.some((k) => same(key, k));
 
@@ -54,6 +56,9 @@ function has(ws, keys) {
 }
 
 function person(ws) {
+  const j = ws.findIndex((t) => LENT_TO.includes(t.key));
+  const name = ws[j + 1];
+  if (j >= 0 && name && name.num === null) return HONORIFIC.includes(ws[j + 2]?.key) ? `${name.raw} ${ws[j + 2].raw}` : name.raw;
   const i = ws.findIndex((t) => TO.includes(t.key));
   if (i < 1) return null;
   return HONORIFIC.includes(ws[i - 1].key) && i >= 2 ? `${ws[i - 2].raw} ${ws[i - 1].raw}` : ws[i - 1].raw;
@@ -76,6 +81,8 @@ export function understand(text) {
   const tokens = tokenize(text);
   const ws = words(tokens);
   if (!ws.length) return { intent: 'unclear', entries: [] };
+  // "फीस 35000 हटा दो" names a draft to drop, it is not a new entry. amounts says which one.
+  if (has(ws, REMOVE)) return { intent: 'no', entries: [], amounts: findAmounts(ws).map((a) => a.value) };
   if (!findAmounts(ws).length) {
     const w = ws.find((t) => hit(t.key, YES) || hit(t.key, NO));
     return { intent: !w ? 'unclear' : hit(w.key, YES) ? 'yes' : 'no', entries: [] };
@@ -97,8 +104,10 @@ export function understand(text) {
   }
 
   const entries = drafts.filter((d) => d.amount !== null).map((d) => {
-    if (!d.kind && d.institution === 'LIC') Object.assign(d, { kind: 'insurance_premium', tax_category: 'life_insurance' });
-    else if (!d.kind && d.institution === 'Star Health') Object.assign(d, { kind: 'insurance_premium', tax_category: 'health_insurance' });
+    // "Star Health ka premium" hits the generic premium row (unsure): a known insurer settles the category.
+    const open = !d.kind || d.tax_category === 'unsure';
+    if (open && d.institution === 'LIC') Object.assign(d, { kind: 'insurance_premium', tax_category: 'life_insurance' });
+    else if (open && d.institution === 'Star Health') Object.assign(d, { kind: 'insurance_premium', tax_category: 'health_insurance' });
     else if (!d.kind) Object.assign(d, { kind: 'expense', tax_category: 'unsure' });
     return d;
   });

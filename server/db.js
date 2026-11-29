@@ -48,6 +48,9 @@ CREATE TABLE IF NOT EXISTS documents (
 );
 `);
 
+// Older databases lack assets.details (JSON: description, address, pincode).
+try { db.exec('ALTER TABLE assets ADD COLUMN details TEXT'); } catch (err) { if (!/duplicate column/i.test(err.message)) throw err; }
+
 const getStmt = db.prepare('SELECT value FROM settings WHERE key = ?');
 const setStmt = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
 
