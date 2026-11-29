@@ -1,7 +1,7 @@
 import { useT, type Key } from '@/i18n'
 import { cn } from '@/lib/utils'
 
-/** A dict string in the reader's language; inside BilingualContext (the print) Hindi carries its English under it, smaller. */
+/** A dict string in the reader's language. */
 export function Bi({ k, vars, className, subClassName, inline }: {
   k: Key; vars?: Record<string, string | number>; className?: string; subClassName?: string; inline?: boolean
 }) {

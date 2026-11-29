@@ -1,6 +1,6 @@
-import { Fragment } from 'react'
+import { Fragment, useContext } from 'react'
 import { Bi } from '@/bi'
-import { BilingualContext } from '@/i18n'
+import { LangContext } from '@/i18n'
 import { dmy, inr } from '@/api'
 import { S, Tx, type Pair } from './taxStrings'
 import { allowed, find, notePair, rowPair, secPair, sectionNo, type Row, type Section, type Sheet } from './Tax'
@@ -30,8 +30,10 @@ export function TaxPrint({ ws, family }: { ws: Sheet; family?: string }) {
   const today = new Date().toISOString().slice(0, 10)
   const all: Section[] = ws.sections.filter((s) => s.rows.length > 0)
 
+  const ctx = useContext(LangContext)
   return (
-    <BilingualContext.Provider value>
+    // The CA worksheet always prints in English, whatever language the screen is in.
+    <LangContext.Provider value={{ ...ctx, lang: 'en' }}>
     <div className="pdoc hidden print:block">
       <header className="phead">
         <h1><Bi k="wsTitle" inline /></h1>
@@ -135,6 +137,6 @@ export function TaxPrint({ ws, family }: { ws: Sheet; family?: string }) {
         <Foot />
       </section>
     </div>
-    </BilingualContext.Provider>
+    </LangContext.Provider>
   )
 }

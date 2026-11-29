@@ -149,7 +149,7 @@ const STAGES = [
     frag: `<div class="row"><span>SBI FD</span><span class="amt">₹1,50,000</span></div><div class="row"><span>फीस · Fees</span><span><s>₹35,000</s></span></div>
       <div class="btns"><span>सही है, सेव करें</span><span>हटाएँ</span></div><p class="bubble">मुंशी: सेव कर दिया।</p>` },
   { hi: 'मार्च में, CA का पन्ना तैयार', en: 'In March, the CA worksheet is ready', body: 'Schedule AL के क्रम में संपत्ति और कर्ज़, 80C से 80G तक छूट, हर एंट्री के आगे रसीद का खाना। एक बटन: प्रिंट / PDF।', bodyEn: 'Assets and loans in Schedule AL order, deductions from 80C to 80G, a receipt box beside every entry. One button: Print / PDF.',
-    frag: `<div class="crop"><img src="assets/app-pdf.jpg" width="1440" height="2968" alt="The printed Munshi CA worksheet, Part A: Schedule AL in Hindi with English" loading="lazy" decoding="async"></div>
+    frag: `<div class="crop"><img src="assets/app-pdf.jpg" width="1440" height="2075" alt="The printed Munshi CA worksheet in English, Part A: Schedule AL" loading="lazy" decoding="async"></div>
       <div class="row"><span>कुल संपत्ति · Total assets</span><span class="amt" style="font-size:20px">₹57,64,000</span></div>` },
 ];
 const range = $('#how-range');
@@ -224,8 +224,7 @@ $('#board').addEventListener('click', (ev) => {
 });
 
 // ---------- Features: the worksheet page ----------
-const opt = { fy: '2025-26', lang: ui() === 'en' ? 'en' : 'hi', ppf: 0, drafts: false }; // the sample page opens in the visitor's language
-document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.lang === opt.lang)));
+const opt = { fy: '2025-26', lang: 'en', ppf: 0, drafts: false }; // the CA page always prints in English, as in the app
 const DED = [
   { key: '80C', newNo: '§123', hi: 'जीवन बीमा, फीस, PPF', en: 'Life insurance, tuition, PPF', amt: 109000, cap: 150000 },
   { key: '80D', newNo: '§126', hi: 'हेल्थ इंश्योरेंस', en: 'Health insurance', amt: 18000, cap: 25000 },
@@ -266,7 +265,6 @@ function seg(attr, key) {
   }));
 }
 seg('data-fy', 'fy');
-seg('data-lang', 'lang');
 $('#ppf').addEventListener('input', (e) => { opt.ppf = Number(e.target.value); $('#ppf-v').textContent = inr(opt.ppf); renderPaper(); });
 $('#drafts').addEventListener('click', (e) => {
   opt.drafts = !opt.drafts;
@@ -362,8 +360,8 @@ const STEPS = [
   { el: '.how', ms: 9000, run: async () => { for (let i = 1; i < 4 && tour.on; i++) { await wait(2000); stage(i); } } },
   { el: '.board-s', ms: 8000, run: async () => { for (const i of [3, 7, 1]) { await wait(2200); if (!tour.on) return; open = i; renderBoard(); } } },
   { el: '.feat', ms: 9000, run: async () => {
-      await wait(1500); click('[data-fy="2026-27"]'); await wait(2200); click(`[data-lang="${ui() === 'en' ? 'hi' : 'en'}"]`); await wait(2000);
-      const p = $('#ppf'); p.value = 60000; p.dispatchEvent(new Event('input')); await wait(2000); click(`[data-lang="${ui() === 'en' ? 'en' : 'hi'}"]`); } },
+      await wait(1500); click('[data-fy="2026-27"]'); await wait(2200);
+      const p = $('#ppf'); p.value = 60000; p.dispatchEvent(new Event('input')); await wait(2000); } },
   { el: '.proof', ms: 4000 },
   { el: '.faq', ms: 8000, run: async () => { for (const i of [3, 4, 5]) { await wait(2200); if (!tour.on) return; pick(i, false); } } },
   { el: '.cta', ms: 5000 },

@@ -68,9 +68,9 @@ export const S = {
   colItem: { hi: 'मद', en: 'Item' },
 } satisfies Record<string, Pair>
 
-/** A pair in the reader's language; inside BilingualContext (the print) Hindi carries its English under it. */
+/** A pair in the reader's language. */
 export function Tx({ s, vars, className, subClassName, inline }: { s: Pair; vars?: Record<string, string>; className?: string; subClassName?: string; inline?: boolean }) {
-  const { lang, bilingual } = useT()
+  const { lang } = useT()
   const f = (x: string) => x.replace(/\{(\w+)\}/g, (_, v) => vars?.[v] ?? '')
-  return createElement(BiText, { hi: f(lang === 'en' ? s.en : s.hi), en: bilingual ? f(s.en) : null, className, subClassName, inline })
+  return createElement(BiText, { hi: f(lang === 'en' ? s.en : s.hi), en: null, className, subClassName, inline })
 }
