@@ -240,6 +240,8 @@ export type Key = keyof typeof hi
 export const dict = { hi, en }
 
 export const LangContext = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: 'hi', setLang: () => {} })
+// Screens show one language. Only the printed CA worksheet (TaxPrint) turns this on, so a CA reads English under the Hindi.
+export const BilingualContext = createContext(false)
 
 export function useT() {
   const { lang, setLang } = useContext(LangContext)
@@ -247,13 +249,13 @@ export function useT() {
     dict[lang][k].replace(/\{(\w+)\}/g, (_, v) => String(vars?.[v] ?? ''))
   const tEn = (k: Key, vars?: Record<string, string | number>) =>
     dict.en[k].replace(/\{(\w+)\}/g, (_, v) => String(vars?.[v] ?? ''))
-  // Hindi mode shows both languages (Hindi first, English under it); English mode shows English only.
+  const bilingual = useContext(BilingualContext) && lang === 'hi'
+  // One language on screen; inside BilingualContext (the print) Hindi carries its English under it.
   const both = (k: Key, vars?: Record<string, string | number>) =>
-    ({ main: t(k, vars), sub: lang === 'hi' ? tEn(k, vars) : null })
-  // For attributes (aria-label, placeholder, title) that can't hold two lines.
-  const flat = (k: Key, vars?: Record<string, string | number>) =>
-    lang === 'hi' ? `${t(k, vars)} (${tEn(k, vars)})` : t(k, vars)
-  return { t, both, flat, lang, setLang }
+    ({ main: t(k, vars), sub: bilingual ? tEn(k, vars) : null })
+  // For attributes (aria-label, placeholder, title): always one language.
+  const flat = t
+  return { t, both, flat, lang, setLang, bilingual }
 }
 
 export const initialLang = (): Lang => (localStorage.getItem('munshi.lang') === 'en' ? 'en' : 'hi')

@@ -63,13 +63,11 @@ function Items({ items }: { items: Item[] }) {
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-xl font-medium leading-snug [&::-webkit-details-marker]:hidden">
             <span>
               <span>{hi ? q.hi : q.en}</span>
-              {hi && <span lang="en" className="block text-[0.8em] font-normal text-muted-foreground">{q.en}</span>}
             </span>
             <ChevronDown className="size-5 flex-none transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
           <div className="grid gap-2 px-5 pb-5 pt-1 text-lg">
             <p>{hi ? a.hi : a.en}</p>
-            {hi && <p lang="en" className="text-[0.889rem] text-muted-foreground">{a.en}</p>}
           </div>
         </details>
       ))}

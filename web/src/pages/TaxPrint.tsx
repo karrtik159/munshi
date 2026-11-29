@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 import { Bi } from '@/bi'
+import { BilingualContext } from '@/i18n'
 import { dmy, inr } from '@/api'
 import { S, Tx, type Pair } from './taxStrings'
 import { allowed, find, notePair, rowPair, secPair, sectionNo, type Row, type Section, type Sheet } from './Tax'
@@ -30,6 +31,7 @@ export function TaxPrint({ ws, family }: { ws: Sheet; family?: string }) {
   const all: Section[] = ws.sections.filter((s) => s.rows.length > 0)
 
   return (
+    <BilingualContext.Provider value>
     <div className="pdoc hidden print:block">
       <header className="phead">
         <h1><Bi k="wsTitle" inline /></h1>
@@ -133,5 +135,6 @@ export function TaxPrint({ ws, family }: { ws: Sheet; family?: string }) {
         <Foot />
       </section>
     </div>
+    </BilingualContext.Provider>
   )
 }
