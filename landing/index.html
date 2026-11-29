@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>मुंशी · Munshi: बोलकर रखिए परिवार का हिसाब</title>
+<meta name="description" content="Munshi is a voice accountant for Indian families. Say money events in Hindi or Hinglish; get a CA-ready, ITR-style worksheet in March.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=Mukta:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='6' y='3' width='36' height='42' rx='6' fill='%23a3161f'/%3E%3Cpath d='M12 3h3v42h-3a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6z' fill='%237a0d15'/%3E%3Crect x='6' y='30' width='36' height='3.5' fill='%23f2b632'/%3E%3Ccircle cx='33' cy='31.75' r='3.2' fill='%23f2b632'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">सीधे पन्ने पर · Skip to content</a>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="bar">
+    <a class="word" href="#top"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="3" width="36" height="42" rx="6" fill="#a3161f"/><path d="M12 3h3v42h-3a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6z" fill="#7a0d15"/><rect x="6" y="30" width="36" height="3.5" fill="#f2b632"/><circle cx="33" cy="31.75" r="3.2" fill="#f2b632"/><text x="27.5" y="20" text-anchor="middle" font-family="Mukta, 'Nirmala UI', sans-serif" font-weight="700" font-size="18" fill="#f2b632">मु</text></svg><span>मुंशी <span lang="en">Munshi</span></span></a>
+    <a class="btn btn-light" href="/">ऐप खोलिए <span lang="en">Open the app</span></a>
+  </div>
+
+  <div class="stage">
+    <label for="say" class="vh">मुंशी से कहिए · Tell Munshi</label>
+    <textarea id="say" class="say" rows="2" spellcheck="false" autocomplete="off">LIC का प्रीमियम भरा, 24 हज़ार</textarea>
+
+    <div class="chip chip-a" data-ui aria-live="polite">
+      <span class="chip-k">रकम <span lang="en">Amount</span></span>
+      <span class="chip-v" id="c-amt">₹24,000</span>
+    </div>
+    <div class="chip chip-b" data-ui aria-live="polite">
+      <span class="chip-k">कहाँ जाएगा <span lang="en">Goes to</span></span>
+      <span class="chip-v" id="c-where">80C · जीवन बीमा</span>
+    </div>
+    <div class="chip chip-c" data-ui>
+      <span class="chip-k" id="c-read" aria-live="polite">मुंशी: एक चीज़ मिली। LIC प्रीमियम चौबीस हज़ार रुपये। सही है?</span>
+      <button type="button" class="switch" id="c-save" role="switch" aria-checked="false">
+        <span class="knob" aria-hidden="true"></span>
+        <span class="switch-t" id="c-save-t">हाँ, सेव करें <span lang="en">Yes, save</span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="under">
+    <h1 class="h1">
+      <span class="line"><span>मुंशी: बोलकर रखिए</span></span>
+      <span class="line"><span>घर का पूरा हिसाब</span></span>
+    </h1>
+    <p class="en-sub" lang="en">Munshi keeps your family's accounts by voice, and lays them out like the ITR for your CA.</p>
+    <div class="tries">
+      <button type="button" class="link" id="mic" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg><span id="mic-t">बोलकर देखिए <span lang="en">Speak</span></span></button>
+      <button type="button" class="btn btn-accent" id="tour-go"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><span id="tour-go-t">पूरा टूर देखिए <span lang="en">Watch the tour · 1 min</span></span></button>
+      <button type="button" class="link" id="next">दूसरा उदाहरण <span lang="en">Another example</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- INTRO: the name -->
+<section class="intro" aria-labelledby="h-intro">
+  <figure class="folio">
+    <img src="assets/folio-of-a-genealogical-register-bahi-khata.jpg" width="1480" height="2331" alt="A handwritten Devanagari page from an old bahi-khata register, ruled lines in brown ink" loading="lazy" decoding="async">
+    <figcaption>बही-खाते का एक पन्ना, हरिद्वार <span lang="en">A bahi-khata folio, Haridwar</span></figcaption>
+  </figure>
+  <div class="intro-t">
+    <h2 id="h-intro" class="h2">बही-खाता, जो सुनता है</h2>
+    <p class="en-sub" lang="en">The ledger that listens. A munshi used to keep the family's bahi-khata by hand; this one takes it down as you speak.</p>
+    <p class="body">घर में पैसे का हिसाब अक्सर एक ही आदमी के दिमाग़ में रहता है: FD, LIC, PPF, किसे उधार दिया। मार्च आते ही रसीदें ढूँढी जाती हैं। मुंशी से साल भर बस बोलते रहिए, हर बात दस सेकंड में लिखी जाती है।</p>
+    <p class="body en" lang="en">In most homes one person carries the FDs, policies and loans in their head, and March means hunting for receipts. Tell Munshi as things happen; each one takes ten seconds.</p>
+  </div>
+  <div class="phones" aria-label="असली ऐप के तीन पन्ने · Three screens of the real app" role="group">
+    <figure><img src="assets/app-tax.jpg" width="390" height="4048" alt="Munshi's Tax tab on a phone: totals and the balance sheet, in Hindi with English" loading="lazy" decoding="async"><figcaption>टैक्स: कुल हिसाब और बैलेंस शीट <span lang="en">Tax: totals and balance sheet</span></figcaption></figure>
+    <figure><img src="assets/app-assets.jpg" width="451" height="2404" alt="Munshi's Assets tab on a phone: the list of assets and the add form" loading="lazy" decoding="async"><figcaption>संपत्ति: मकान, गहने, कर्ज़ <span lang="en">Assets: house, gold, loans</span></figcaption></figure>
+    <figure><img src="assets/app-help.jpg" width="390" height="2166" alt="Munshi's Help tab on a phone: how-to questions in Hindi and English" loading="lazy" decoding="async"><figcaption>मदद: कैसे करें, नीतियाँ <span lang="en">Help: how-to and policies</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- HOW IT WORKS: slider -->
+<section class="how" aria-labelledby="h-how">
+  <div class="how-l">
+    <h2 id="h-how" class="h2 big" aria-live="polite"><span id="how-clause">पहले, बस बोलिए</span></h2>
+    <p class="en-sub" lang="en" id="how-en">First, just say it</p>
+    <p class="body" id="how-body">WhatsApp पर voice note की तरह। हिंदी, Hinglish या English, एक ही वाक्य में।</p>
+    <button type="button" class="link how-play" id="how-play" aria-pressed="false"><span id="how-play-t">रोकिए <span lang="en">Pause</span></span></button>
+  </div>
+  <div class="how-r">
+    <div class="frag" data-ui id="how-frag"></div>
+  </div>
+  <div class="how-track">
+    <label for="how-range" class="vh">कदम चुनिए · Choose a step</label>
+    <input type="range" id="how-range" min="0" max="3" step="1" value="0" aria-valuetext="बोलिए">
+    <ol class="how-names" id="how-names">
+      <li class="on">बोलिए <span lang="en">Speak</span></li>
+      <li>सुनिए <span lang="en">Hear it back</span></li>
+      <li>हाँ कहिए <span lang="en">Confirm</span></li>
+      <li>CA का पन्ना <span lang="en">CA worksheet</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- SHOWCASE: Schedule AL board -->
+<section class="board-s" aria-labelledby="h-board">
+  <div class="board-h">
+    <h2 id="h-board" class="h2">31 मार्च 2026 का हिसाब, Schedule AL की तरह</h2>
+    <p class="en-sub" lang="en">Assets and liabilities as on 31-03-2026, in the ITR's own order. Sample: the Shah family.</p>
+  </div>
+  <div class="board" data-ui role="list" id="board"></div>
+  <div class="board-sum" id="board-sum"></div>
+</section>
+
+<!-- FEATURES: pinned worksheet -->
+<section class="feat" aria-labelledby="h-feat">
+  <div class="feat-l">
+    <div class="paper" data-ui id="paper" aria-live="polite"></div>
+  </div>
+  <div class="feat-r">
+    <h2 id="h-feat" class="h2">CA का पन्ना, आपके हिसाब से</h2>
+    <p class="en-sub" lang="en">The CA worksheet, set your way. Try the controls; the page on the left changes.</p>
+
+    <div class="blk">
+      <p class="lead">नया कानून आया, नंबर बदले। दोनों दिखते हैं।</p>
+      <p class="body">Income-tax Act 2025 में 80C अब §123 है। <span lang="en">Pick the year and the section numbers follow.</span></p>
+      <div class="seg" role="radiogroup" aria-label="टैक्स वर्ष · Tax year">
+        <button type="button" role="radio" aria-checked="true" data-fy="2025-26">FY 2025-26</button>
+        <button type="button" role="radio" aria-checked="false" data-fy="2026-27">2026-27 <span lang="en">new Act</span></button>
+      </div>
+    </div>
+
+    <div class="blk">
+      <p class="lead">हिंदी चुनिए तो हर जगह अंग्रेज़ी भी साथ।</p>
+      <p class="body"><span lang="en">In English mode the whole app and the PDF are English only.</span></p>
+      <div class="seg" role="radiogroup" aria-label="भाषा · Language">
+        <button type="button" role="radio" aria-checked="true" data-lang="hi">हिंदी + English</button>
+        <button type="button" role="radio" aria-checked="false" data-lang="en">English</button>
+      </div>
+    </div>
+
+    <div class="blk">
+      <p class="lead">सीमा से ज़्यादा हुआ तो मुंशी बताता है।</p>
+      <p class="body"><span lang="en">Add to PPF and watch the 80C limit of ₹1,50,000.</span></p>
+      <label class="rng"><span>PPF में और <span lang="en">More in PPF</span>: <b id="ppf-v">₹0</b></span>
+        <input type="range" id="ppf" min="0" max="100000" step="5000" value="0">
+      </label>
+    </div>
+
+    <div class="blk">
+      <p class="lead">जो अभी सेव नहीं हुआ, वह अलग दिखता है।</p>
+      <p class="body"><span lang="en">Include the sentence you typed at the top as a draft.</span></p>
+      <button type="button" class="switch light" id="drafts" role="switch" aria-checked="false"><span class="knob" aria-hidden="true"></span><span>drafts भी शामिल करें <span lang="en">Include drafts</span></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF: runs without keys -->
+<section class="proof" aria-labelledby="h-proof">
+  <h2 id="h-proof" class="proof-h">बिना किसी key के भी चलता है <span lang="en">Runs with no API key</span></h2>
+  <ul class="proof-l">
+    <li>अपना पार्सर <span lang="en">Built-in parser</span></li>
+    <li>ब्राउज़र की आवाज़ <span lang="en">Browser voice</span></li>
+    <li>Sarvam AI <span lang="en">optional</span></li>
+    <li>Claude <span lang="en">optional</span></li>
+    <li>SQLite <span lang="en">on your server</span></li>
+  </ul>
+</section>
+
+<!-- FAQ -->
+<section class="faq" aria-labelledby="h-faq">
+  <div class="faq-l">
+    <h2 id="h-faq" class="faq-h">सवाल-जवाब <span lang="en">Questions</span></h2>
+    <ul class="qs" id="qs"></ul>
+  </div>
+  <div class="faq-r"><div class="ans" id="ans" aria-live="polite"></div></div>
+</section>
+
+<!-- CTA -->
+<section class="cta" aria-labelledby="h-cta">
+  <div class="cta-l">
+    <h2 id="h-cta" class="cta-h"><span class="line"><span>आज से</span></span><span class="line"><span>बोलिए।</span></span></h2>
+    <p class="body">नाम लिखिए, शुरू कीजिए। फिर माइक दबाकर पहली एंट्री बोलिए। <span lang="en">Enter your name and start; your first entry is one tap on the mic away.</span></p>
+  </div>
+  <form class="dlg" data-ui id="start" action="/" method="get">
+    <svg class="logo logo-lg" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="3" width="36" height="42" rx="6" fill="#a3161f"/><path d="M12 3h3v42h-3a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6z" fill="#7a0d15"/><rect x="6" y="30" width="36" height="3.5" fill="#f2b632"/><circle cx="33" cy="31.75" r="3.2" fill="#f2b632"/><text x="27.5" y="20" text-anchor="middle" font-family="Mukta, 'Nirmala UI', sans-serif" font-weight="700" font-size="18" fill="#f2b632">मु</text></svg>
+    <p class="dlg-t">नमस्ते! पहले थोड़ा परिचय <span lang="en">Welcome! A quick introduction</span></p>
+    <label class="fld"><span>आपका नाम? <span lang="en">Your name?</span></span><input name="name" id="f-name" value="रमेश" required maxlength="40" autocomplete="given-name"></label>
+    <label class="fld"><span>परिवार का नाम? <span lang="en">Family name?</span></span><input name="family" id="f-family" value="शाह" maxlength="40" autocomplete="family-name"></label>
+    <div class="seg dark" role="radiogroup" aria-label="भाषा · Language">
+      <button type="button" role="radio" aria-checked="true" data-start-lang="hi">हिंदी + English</button>
+      <button type="button" role="radio" aria-checked="false" data-start-lang="en">English</button>
+    </div>
+    <p class="err" id="f-err" hidden>नाम ज़रूर लिखिए। <span lang="en">Please enter your name.</span></p>
+    <button class="btn btn-dark wide" type="submit">मेरा खाता शुरू करें <span lang="en">Start my ledger</span></button>
+  </form>
+</section>
+</main>
+
+<div class="tour" id="tour" hidden>
+  <div class="tour-bar" aria-hidden="true"><span id="tour-fill"></span></div>
+  <button type="button" class="tour-stop" id="tour-stop"><span id="tour-step">1/9</span> रोकिए <span lang="en">Stop tour</span></button>
+</div>
+
+<footer class="foot">
+  <span class="foot-w"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="3" width="36" height="42" rx="6" fill="#a3161f"/><path d="M12 3h3v42h-3a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6z" fill="#7a0d15"/><rect x="6" y="30" width="36" height="3.5" fill="#f2b632"/><circle cx="33" cy="31.75" r="3.2" fill="#f2b632"/><text x="27.5" y="20" text-anchor="middle" font-family="Mukta, 'Nirmala UI', sans-serif" font-weight="700" font-size="18" fill="#f2b632">मु</text></svg>मुंशी · बोलकर परिवार का हिसाब <span lang="en">Voice accounts for families</span></span>
+  <nav aria-label="Footer"><a href="/">ऐप <span lang="en">App</span></a><a href="#h-faq">सवाल <span lang="en">FAQ</span></a><a href="#h-board">Schedule AL</a></nav>
+  <span>2026 · टैक्स सलाह नहीं, CA से confirm करें <span lang="en">Not tax advice</span></span>
+  <p class="credits">Picture: <a href="https://commons.wikimedia.org/wiki/File:Folio_of_a_genealogical_register_(%27Bahi-Khata%27)_of_Haridwar_for_a_local_village_near_Kanpur.jpg">“Folio of a genealogical register ('Bahi-Khata') of Haridwar”</a>, <a href="https://creativecommons.org/publicdomain/mark/1.0/">public domain</a>, via Wikimedia Commons. Sample figures are a demo family, not real people.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

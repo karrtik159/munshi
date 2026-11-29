@@ -15,6 +15,11 @@ const PORT = Number(process.env.PORT) || 3000;
 const app = express();
 app.use(express.json({ limit: '15mb' })); // receipt photos arrive as base64
 app.use(express.static(path.join(here, '..', 'public')));
+// The landing page runs the real parser in the browser. Only these pure modules are exposed, never db or keys.
+app.use('/landing', express.static(path.join(here, '..', 'landing')));
+for (const f of ['understand.js', 'translit.js', 'numbers.js', 'replies.js']) {
+  app.get(`/landing/parser/${f}`, (req, res) => res.type('text/javascript').sendFile(path.join(here, f)));
+}
 
 app.get('/api/config', (req, res) => {
   res.json({
