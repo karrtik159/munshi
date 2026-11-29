@@ -1,0 +1,16 @@
+services:
+  munshi:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # All optional. Without them Munshi uses the browser's own speech and its built-in parser.
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-5}
+    volumes:
+      - munshi-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  munshi-data:
