@@ -7,19 +7,31 @@
 <meta name="description" content="Munshi is a voice accountant for Indian families. Say money events in Hindi or Hinglish; get a CA-ready, ITR-style worksheet in March.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=Mukta:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Literata:opsz,wght@7..72,600&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- one language at a time; set before paint so the other never flashes. Same key the app reads. -->
+<script>document.documentElement.dataset.ui = document.documentElement.lang = (new URLSearchParams(location.search).get('lang') ?? localStorage.getItem('munshi.lang')) === 'en' ? 'en' : 'hi';</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='6' y='3' width='36' height='42' rx='6' fill='%23a3161f'/%3E%3Cpath d='M12 3h3v42h-3a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6z' fill='%237a0d15'/%3E%3Crect x='6' y='30' width='36' height='3.5' fill='%23f2b632'/%3E%3Ccircle cx='33' cy='31.75' r='3.2' fill='%23f2b632'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#main">सीधे पन्ने पर · Skip to content</a>
+<a class="skip" href="#main"><span lang="hi">सीधे पन्ने पर</span><span lang="en">Skip to content</span></a>
+
+<!-- The floating pill: warm black over the ruled page -->
+<nav class="pill" aria-label="मुख्य · Main">
+  <a class="word" href="#top"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="3" width="36" height="42" rx="6" fill="#a3161f"/><path d="M12 3h3v42h-3a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6z" fill="#7a0d15"/><rect x="6" y="30" width="36" height="3.5" fill="#f2b632"/><circle cx="33" cy="31.75" r="3.2" fill="#f2b632"/><text x="27.5" y="20" text-anchor="middle" font-family="Mukta, 'Nirmala UI', sans-serif" font-weight="700" font-size="18" fill="#f2b632">मु</text></svg><span><span lang="hi">मुंशी</span><span lang="en">Munshi</span></span></a>
+  <a class="pill-l" href="#h-rules"><span lang="hi">भरोसा</span><span lang="en">Trust</span></a>
+  <a class="pill-l" href="#h-how"><span lang="hi">कैसे चलता है</span><span lang="en">How it works</span></a>
+  <a class="pill-l" href="#h-board"><span lang="hi">हिसाब</span><span lang="en">The books</span></a>
+  <a class="pill-l" href="#h-faq"><span lang="hi">सवाल</span><span lang="en">FAQ</span></a>
+  <div class="ui-lang" role="group" aria-label="भाषा · Language">
+    <button type="button" data-ui-lang="en">EN</button>
+    <button type="button" data-ui-lang="hi">हिंदी</button>
+  </div>
+  <a class="btn btn-accent" href="/"><span lang="hi">ऐप खोलिए</span><span lang="en">Open the app</span></a>
+</nav>
 
 <!-- HERO -->
 <header class="hero" id="top">
-  <div class="bar">
-    <a class="word" href="#top"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="3" width="36" height="42" rx="6" fill="#a3161f"/><path d="M12 3h3v42h-3a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6z" fill="#7a0d15"/><rect x="6" y="30" width="36" height="3.5" fill="#f2b632"/><circle cx="33" cy="31.75" r="3.2" fill="#f2b632"/><text x="27.5" y="20" text-anchor="middle" font-family="Mukta, 'Nirmala UI', sans-serif" font-weight="700" font-size="18" fill="#f2b632">मु</text></svg><span>मुंशी <span lang="en">Munshi</span></span></a>
-    <a class="btn btn-light" href="/">ऐप खोलिए <span lang="en">Open the app</span></a>
-  </div>
 
   <div class="stage">
     <label for="say" class="vh">मुंशी से कहिए · Tell Munshi</label>
@@ -31,7 +43,7 @@
     </div>
     <div class="chip chip-b" data-ui aria-live="polite">
       <span class="chip-k">कहाँ जाएगा <span lang="en">Goes to</span></span>
-      <span class="chip-v" id="c-where">80C · जीवन बीमा</span>
+      <span class="chip-v" id="c-where"><span lang="hi">80C · जीवन बीमा</span><span lang="en">80C · Life insurance</span></span>
     </div>
     <div class="chip chip-c" data-ui>
       <span class="chip-k" id="c-read" aria-live="polite">मुंशी: एक चीज़ मिली। LIC प्रीमियम चौबीस हज़ार रुपये। सही है?</span>
@@ -43,11 +55,15 @@
   </div>
 
   <div class="under">
+    <p class="shubh" aria-hidden="true">॥ शुभ लाभ ॥</p>
     <h1 class="h1">
-      <span class="line"><span>मुंशी: बोलकर रखिए</span></span>
-      <span class="line"><span>घर का पूरा हिसाब</span></span>
+      <span class="line" lang="hi"><span>मुंशी: बोलकर रखिए</span></span>
+      <span class="line" lang="hi"><span>घर का पूरा हिसाब</span></span>
+      <span class="line" lang="en"><span>Munshi: keep the family's</span></span>
+      <span class="line" lang="en"><span>accounts by voice</span></span>
     </h1>
-    <p class="en-sub" lang="en">Munshi keeps your family's accounts by voice, and lays them out like the ITR for your CA.</p>
+    <p class="en-sub" lang="hi">आप बोलिए, मुंशी बही में लिखता है, और मार्च में ITR के क्रम में CA का पन्ना तैयार रखता है।</p>
+    <p class="en-sub" lang="en">Say it as it happens. Munshi writes it in the ledger, and in March the page for your CA is ready, in the ITR's order.</p>
     <div class="tries">
       <button type="button" class="link" id="mic" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg><span id="mic-t">बोलकर देखिए <span lang="en">Speak</span></span></button>
       <button type="button" class="btn btn-accent" id="tour-go"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><span id="tour-go-t">पूरा टूर देखिए <span lang="en">Watch the tour · 1 min</span></span></button>
@@ -58,6 +74,34 @@
 
 <main id="main">
 
+<!-- RULES: what Munshi promises, as three ledger cards -->
+<section class="rules" aria-labelledby="h-rules">
+  <h2 id="h-rules" class="h2 rules-h"><span lang="hi">आपकी हाँ के बिना आपके खाते में कुछ नहीं लिखा जाता।</span><span lang="en">Nothing goes into your books without your yes.</span></h2>
+  <div class="rules-g">
+    <article class="rule">
+      <h3><span lang="hi">हर एंट्री आपकी हाँ का इंतज़ार करती है।</span><span lang="en">Every entry waits for your yes.</span></h3>
+      <p lang="hi">मुंशी जो सुनता है, उसे पहले मसौदे में लिखकर पढ़कर सुनाता है। आप “हाँ” कहें, तभी वह खाते में जाता है। “हटा दो” कहें, तो कुछ नहीं बदलता।</p>
+      <p lang="en">Munshi writes what it hears as a draft and reads it back. Only your “yes” puts it in the ledger; say “remove it” and nothing changes.</p>
+      <div class="rule-x"><span class="stamp"><span lang="hi">मंज़ूर</span><span lang="en">Saved</span></span><span class="stamp-by"><span lang="hi">आपकी हाँ से</span><span lang="en">by your yes</span></span></div>
+    </article>
+    <article class="rule">
+      <h3><span lang="hi">हर रकम आपके अपने शब्दों से।</span><span lang="en">Every amount comes from your words.</span></h3>
+      <p lang="hi">खाते में वही रकम जाती है जो आपने बोली या लिखी। “डेढ़ लाख” हमेशा ठीक ₹1,50,000 होता है। बात समझ न आए, तो मुंशी अंदाज़ा नहीं लगाता, दोबारा पूछता है।</p>
+      <p lang="en">The ledger gets the amount you said or typed. “Dedh lakh” is always exactly ₹1,50,000. If Munshi can't make it out, it asks again instead of guessing.</p>
+      <div class="rule-x">
+        <p class="said"><span lang="hi">“डेढ़ लाख”</span><span lang="en">“dedh lakh”</span> → <b class="fig">₹1,50,000</b></p>
+        <p class="ask"><span class="ask-b"><span lang="hi">आवाज़ साफ़ नहीं आई</span><span lang="en">Didn't catch that</span></span> · <span lang="hi">एक बार फिर बोलिए</span><span lang="en">say it once more</span></p>
+      </div>
+    </article>
+    <article class="rule">
+      <h3><span lang="hi">टैक्स सलाह नहीं, CA का पन्ना।</span><span lang="en">A page for your CA, not tax advice.</span></h3>
+      <p lang="hi">मार्च में मुंशी ITR के क्रम में एक पन्ना बनाता है: Schedule AL, और 80C से 80G तक। टैक्स का फ़ैसला आपका CA करता है। हिसाब आपके अपने सर्वर पर रहता है।</p>
+      <p lang="en">In March Munshi lays out one page in the ITR's order: Schedule AL, and 80C to 80G. Your CA decides on tax. Your records stay on your own server.</p>
+      <div class="rule-x"><p class="tape"><span lang="hi">टैक्स सलाह नहीं · CA से confirm करें · डेटा आपके सर्वर पर</span><span lang="en">Not tax advice · confirm with your CA · data on your own server</span></p></div>
+    </article>
+  </div>
+</section>
+
 <!-- INTRO: the name -->
 <section class="intro" aria-labelledby="h-intro">
   <figure class="folio">
@@ -65,9 +109,10 @@
     <figcaption>बही-खाते का एक पन्ना, हरिद्वार <span lang="en">A bahi-khata folio, Haridwar</span></figcaption>
   </figure>
   <div class="intro-t">
-    <h2 id="h-intro" class="h2">बही-खाता, जो सुनता है</h2>
-    <p class="en-sub" lang="en">The ledger that listens. A munshi used to keep the family's bahi-khata by hand; this one takes it down as you speak.</p>
-    <p class="body">घर में पैसे का हिसाब अक्सर एक ही आदमी के दिमाग़ में रहता है: FD, LIC, PPF, किसे उधार दिया। मार्च आते ही रसीदें ढूँढी जाती हैं। मुंशी से साल भर बस बोलते रहिए, हर बात दस सेकंड में लिखी जाती है।</p>
+    <h2 id="h-intro" class="h2"><span lang="hi">बही-खाता, जो सुनता है</span><span lang="en">The ledger that listens</span></h2>
+    <p class="en-sub" lang="hi">पहले मुंशी जी परिवार का बही-खाता हाथ से लिखते थे; यह मुंशी आपके बोलते ही लिख लेता है।</p>
+    <p class="en-sub" lang="en">A munshi used to keep the family's bahi-khata by hand; this one takes it down as you speak.</p>
+    <p class="body" lang="hi">घर में पैसे का हिसाब अक्सर एक ही आदमी के दिमाग़ में रहता है: FD, LIC, PPF, किसे उधार दिया। मार्च आते ही रसीदें ढूँढी जाती हैं। मुंशी से साल भर बस बोलते रहिए, हर बात दस सेकंड में लिखी जाती है।</p>
     <p class="body en" lang="en">In most homes one person carries the FDs, policies and loans in their head, and March means hunting for receipts. Tell Munshi as things happen; each one takes ten seconds.</p>
   </div>
   <div class="phones" aria-label="असली ऐप के तीन पन्ने · Three screens of the real app" role="group">
@@ -80,9 +125,8 @@
 <!-- HOW IT WORKS: slider -->
 <section class="how" aria-labelledby="h-how">
   <div class="how-l">
-    <h2 id="h-how" class="h2 big" aria-live="polite"><span id="how-clause">पहले, बस बोलिए</span></h2>
-    <p class="en-sub" lang="en" id="how-en">First, just say it</p>
-    <p class="body" id="how-body">WhatsApp पर voice note की तरह। हिंदी, Hinglish या English, एक ही वाक्य में।</p>
+    <h2 id="h-how" class="h2 big" aria-live="polite"><span id="how-clause"><span lang="hi">पहले, बस बोलिए</span><span lang="en">First, just say it</span></span></h2>
+    <p class="body" id="how-body"><span lang="hi">WhatsApp पर voice note की तरह। हिंदी, Hinglish या English, एक ही वाक्य में।</span><span lang="en">Like a WhatsApp voice note. Hindi, Hinglish or English, in one sentence.</span></p>
     <button type="button" class="link how-play" id="how-play" aria-pressed="false"><span id="how-play-t">रोकिए <span lang="en">Pause</span></span></button>
   </div>
   <div class="how-r">
@@ -103,8 +147,9 @@
 <!-- SHOWCASE: Schedule AL board -->
 <section class="board-s" aria-labelledby="h-board">
   <div class="board-h">
-    <h2 id="h-board" class="h2">31 मार्च 2026 का हिसाब, Schedule AL की तरह</h2>
-    <p class="en-sub" lang="en">Assets and liabilities as on 31-03-2026, in the ITR's own order. Sample: the Shah family.</p>
+    <h2 id="h-board" class="h2"><span lang="hi">31 मार्च 2026 का हिसाब, Schedule AL की तरह</span><span lang="en">The books on 31 March 2026, as Schedule AL</span></h2>
+    <p class="en-sub" lang="hi">ITR के अपने क्रम में संपत्ति और कर्ज़। नमूना: शाह परिवार। किसी पंक्ति को दबाइए।</p>
+    <p class="en-sub" lang="en">Assets and liabilities in the ITR's own order. Sample: the Shah family. Tap a row.</p>
   </div>
   <div class="board" data-ui role="list" id="board"></div>
   <div class="board-sum" id="board-sum"></div>
@@ -116,21 +161,22 @@
     <div class="paper" data-ui id="paper" aria-live="polite"></div>
   </div>
   <div class="feat-r">
-    <h2 id="h-feat" class="h2">CA का पन्ना, आपके हिसाब से</h2>
-    <p class="en-sub" lang="en">The CA worksheet, set your way. Try the controls; the page on the left changes.</p>
+    <h2 id="h-feat" class="h2"><span lang="hi">CA का पन्ना, आपके हिसाब से</span><span lang="en">The CA worksheet, set your way</span></h2>
+    <p class="en-sub" lang="hi">नीचे के बटन आज़माइए; बगल का पन्ना बदलता है।</p>
+    <p class="en-sub" lang="en">Try the controls; the page beside them changes.</p>
 
     <div class="blk">
-      <p class="lead">नया कानून आया, नंबर बदले। दोनों दिखते हैं।</p>
-      <p class="body">Income-tax Act 2025 में 80C अब §123 है। <span lang="en">Pick the year and the section numbers follow.</span></p>
+      <p class="lead"><span lang="hi">नया कानून आया, नंबर बदले। दोनों दिखते हैं।</span><span lang="en">A new Act, new numbers. Both are shown.</span></p>
+      <p class="body"><span lang="hi">Income-tax Act 2025 में 80C अब §123 है। साल चुनिए, धारा के नंबर साथ बदलते हैं।</span><span lang="en">Under the Income-tax Act 2025, 80C is now §123. Pick the year and the section numbers follow.</span></p>
       <div class="seg" role="radiogroup" aria-label="टैक्स वर्ष · Tax year">
         <button type="button" role="radio" aria-checked="true" data-fy="2025-26">FY 2025-26</button>
-        <button type="button" role="radio" aria-checked="false" data-fy="2026-27">2026-27 <span lang="en">new Act</span></button>
+        <button type="button" role="radio" aria-checked="false" data-fy="2026-27"><span>2026-27</span> <span lang="hi">नया कानून</span><span lang="en">new Act</span></button>
       </div>
     </div>
 
     <div class="blk">
-      <p class="lead">हिंदी चुनिए तो हर जगह अंग्रेज़ी भी साथ।</p>
-      <p class="body"><span lang="en">In English mode the whole app and the PDF are English only.</span></p>
+      <p class="lead"><span lang="hi">CA के लिए पन्ने पर हिंदी के साथ अंग्रेज़ी भी।</span><span lang="en">The CA page can carry English beside the Hindi.</span></p>
+      <p class="body"><span lang="hi">English चुनें, तो पूरा पन्ना सिर्फ़ अंग्रेज़ी में।</span><span lang="en">Pick English and the whole page is English only.</span></p>
       <div class="seg" role="radiogroup" aria-label="भाषा · Language">
         <button type="button" role="radio" aria-checked="true" data-lang="hi">हिंदी + English</button>
         <button type="button" role="radio" aria-checked="false" data-lang="en">English</button>
@@ -138,16 +184,16 @@
     </div>
 
     <div class="blk">
-      <p class="lead">सीमा से ज़्यादा हुआ तो मुंशी बताता है।</p>
-      <p class="body"><span lang="en">Add to PPF and watch the 80C limit of ₹1,50,000.</span></p>
+      <p class="lead"><span lang="hi">सीमा से ज़्यादा हुआ तो मुंशी बताता है।</span><span lang="en">Munshi tells you when a limit is crossed.</span></p>
+      <p class="body"><span lang="hi">PPF बढ़ाइए और 80C की ₹1,50,000 की सीमा देखिए।</span><span lang="en">Add to PPF and watch the 80C limit of ₹1,50,000.</span></p>
       <label class="rng"><span>PPF में और <span lang="en">More in PPF</span>: <b id="ppf-v">₹0</b></span>
         <input type="range" id="ppf" min="0" max="100000" step="5000" value="0">
       </label>
     </div>
 
     <div class="blk">
-      <p class="lead">जो अभी सेव नहीं हुआ, वह अलग दिखता है।</p>
-      <p class="body"><span lang="en">Include the sentence you typed at the top as a draft.</span></p>
+      <p class="lead"><span lang="hi">जो अभी सेव नहीं हुआ, वह अलग दिखता है।</span><span lang="en">What isn't saved yet looks different.</span></p>
+      <p class="body"><span lang="hi">ऊपर लिखा वाक्य मसौदे की तरह जोड़िए।</span><span lang="en">Include the sentence you typed at the top as a draft.</span></p>
       <button type="button" class="switch light" id="drafts" role="switch" aria-checked="false"><span class="knob" aria-hidden="true"></span><span>drafts भी शामिल करें <span lang="en">Include drafts</span></span></button>
     </div>
   </div>
@@ -159,9 +205,9 @@
   <ul class="proof-l">
     <li>अपना पार्सर <span lang="en">Built-in parser</span></li>
     <li>ब्राउज़र की आवाज़ <span lang="en">Browser voice</span></li>
-    <li>Sarvam AI <span lang="en">optional</span></li>
-    <li>Claude <span lang="en">optional</span></li>
-    <li>SQLite <span lang="en">on your server</span></li>
+    <li><span>Sarvam AI</span> <span lang="hi">ज़रूरी नहीं</span><span lang="en">optional</span></li>
+    <li><span>Claude</span> <span lang="hi">ज़रूरी नहीं</span><span lang="en">optional</span></li>
+    <li><span>SQLite</span> <span lang="hi">आपके सर्वर पर</span><span lang="en">on your server</span></li>
   </ul>
 </section>
 
@@ -177,7 +223,7 @@
 <!-- CTA -->
 <section class="cta" aria-labelledby="h-cta">
   <div class="cta-l">
-    <h2 id="h-cta" class="cta-h"><span class="line"><span>आज से</span></span><span class="line"><span>बोलिए।</span></span></h2>
+    <h2 id="h-cta" class="cta-h"><span class="line" lang="hi"><span>आज से</span></span><span class="line" lang="hi"><span>बोलिए।</span></span><span class="line" lang="en"><span>Start</span></span><span class="line" lang="en"><span>speaking.</span></span></h2>
     <p class="body">नाम लिखिए, शुरू कीजिए। फिर माइक दबाकर पहली एंट्री बोलिए। <span lang="en">Enter your name and start; your first entry is one tap on the mic away.</span></p>
   </div>
   <form class="dlg" data-ui id="start" action="/" method="get">
@@ -186,7 +232,7 @@
     <label class="fld"><span>आपका नाम? <span lang="en">Your name?</span></span><input name="name" id="f-name" value="रमेश" required maxlength="40" autocomplete="given-name"></label>
     <label class="fld"><span>परिवार का नाम? <span lang="en">Family name?</span></span><input name="family" id="f-family" value="शाह" maxlength="40" autocomplete="family-name"></label>
     <div class="seg dark" role="radiogroup" aria-label="भाषा · Language">
-      <button type="button" role="radio" aria-checked="true" data-start-lang="hi">हिंदी + English</button>
+      <button type="button" role="radio" aria-checked="true" data-start-lang="hi">हिंदी</button>
       <button type="button" role="radio" aria-checked="false" data-start-lang="en">English</button>
     </div>
     <p class="err" id="f-err" hidden>नाम ज़रूर लिखिए। <span lang="en">Please enter your name.</span></p>
